@@ -64,7 +64,10 @@ async function start() {
     captureButton.disabled = true;
     try {
       const module = await import('./node_modules/html2canvas/dist/html2canvas.esm.js');
-      renderer.render(scene, activeCamera());
+      if (settled && view.clientWidth < view.clientHeight) {
+      renderer.setViewport(0, view.clientHeight * 0.5, view.clientWidth, view.clientHeight * 0.5);
+    } else renderer.setViewport(0, 0, view.clientWidth, view.clientHeight);
+    renderer.render(scene, activeCamera());
       const picture = renderer.domElement.toDataURL('image/png');
       const image = new Image();
       image.src = picture;
@@ -899,10 +902,12 @@ async function start() {
     trayCamera.updateMatrixWorld();
   }
   function framePaper(aspect) {
+    const portraitResult = settled && aspect < 1;
+    if (portraitResult) aspect /= 0.5;
     const rise = framingHeight * 0.45;
     const landscapePhone = matchMedia("(pointer: coarse) and (orientation: landscape)").matches;
     let halfHeight = settled
-      ? Math.max(2.65, 3.35 / 0.46 / aspect, framingHeight * 0.54 + 2.1)
+      ? Math.max(2.65, 3.35 / (portraitResult ? 1 : 0.46) / aspect, framingHeight * 0.54 + 2.1)
       : Math.max(2.15, 3.05 / aspect, framingHeight * 0.54 + 1.7);
     if (landscapePhone) halfHeight *= 1.08;
     Object.assign(pourCamera, { left: -halfHeight * aspect, right: halfHeight * aspect, top: halfHeight, bottom: -halfHeight });
