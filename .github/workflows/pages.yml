@@ -1,0 +1,40 @@
+name: Publish buffet game
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Prepare website
+        run: |
+          mkdir -p site/node_modules/three site/node_modules/@dimforge/rapier3d-compat
+          cp index.html style.css main.js simulation.js buffet-layout.js egg.js sauce-view.js pile-layouts.js site/
+          cp -r Models site/
+          cp -r node_modules/three/build node_modules/three/examples site/node_modules/three/
+          cp node_modules/@dimforge/rapier3d-compat/rapier.mjs site/node_modules/@dimforge/rapier3d-compat/
+          touch site/.nojekyll
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - name: Deploy website
+        id: deployment
+        uses: actions/deploy-pages@v4

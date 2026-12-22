@@ -1,0 +1,178 @@
+export const scale = 10;
+// With the camera above the counter and +X to screen right, +Y yaw turns counterclockwise.
+export const dishYaw = Math.PI / 2;
+
+const mainScoop = { reach: 0.66, offset: [0.07, 0.22, 0] };
+const vegetableScoop = { reach: 0.37 };
+const floretScoop = { ...vegetableScoop, reach: 0.48, maxHeight: 0.59 };
+const tomatoEggScoop = { reach: 0.63 };
+const stewScoop = vegetableScoop;
+const dicedChickenScoop = { reach: 0.44 };
+
+export const ingredients = {
+  bean: { file: 'Carb/Food_GreenBean', grams: 0.1, shape: 'ball', size: [0.070] },
+  corn: { file: 'Carb/Food_CornKernel', grams: 0.25, shape: 'cuboid', size: [0.078, 0.032, 0.097] },
+  ham: { file: 'Meat/Food_HamDice', grams: 0.45, shape: 'roundCuboid', size: [0.066, 0.066, 0.066, 0.015] },
+  carrot: { file: 'Veg/Food_Carrot', grams: 1, shape: 'cuboid', size: [0.052, 0.022, 0.218] },
+  shiitake: { file: 'Veg/Food_Shiitake', grams: 0.75, shape: 'cuboid', size: [0.051, 0.018, 0.24] },
+  cabbage: { file: 'Veg/Food_Cabbage', grams: 4, shape: 'cuboid', size: [0.232, 0.024, 0.181], center: true, scoop: vegetableScoop },
+  cabbage01: { file: 'Veg/Food_Cabbage01', grams: 4, shape: 'cuboid', size: [0.28, 0.024, 0.235], center: true },
+  broccoli: { file: 'Veg/Food_Broccoli', grams: 12, shape: 'ball', size: [0.17], center: true, scoop: floretScoop, floretPacking: true },
+  cauliflower: { file: 'Veg/Food_Cauliflower', grams: 12, shape: 'ball', size: [0.19], center: true, scoop: floretScoop, floretPacking: true },
+  bokchoy01: { file: 'Veg/Food_Bokchoy01', grams: 4, shape: 'cuboid', size: [0.33, 0.025, 0.15], scoop: vegetableScoop },
+  bokchoy02: { file: 'Veg/Food_Bokchoy02', grams: 5, shape: 'cuboid', size: [0.41, 0.025, 0.25], scoop: vegetableScoop },
+  napa01: { file: 'Veg/Stew_NapaCabbage01', grams: 8, shape: 'convexHull', center: true, scoop: vegetableScoop },
+  napa02: { file: 'Veg/Stew_NapaCabbage02', grams: 8, shape: 'convexHull', center: true, scoop: vegetableScoop },
+  napa03: { file: 'Veg/Stew_NapaCabbage03', grams: 8, shape: 'convexHull', center: true, scoop: vegetableScoop },
+  luffa: { file: 'Veg/Stew_Luffa', grams: 12, shape: 'convexHull', center: true, scoop: stewScoop },
+  ginger: { file: 'Veg/Food_Ginger', grams: 0.5, shape: 'cuboid', size: [0.014, 0.014, 0.22] },
+  spinach01: { file: 'Veg/Food_Spinach01', grams: 4, shape: 'cuboid', size: [0.19, 0.077, 0.30], center: true, scoop: vegetableScoop },
+  spinach02: { file: 'Veg/Food_Spinach02', grams: 2, shape: 'cuboid', size: [0.033, 0.036, 0.29] },
+  garlicDice: { file: 'Veg/Food_GarlicDice', grams: 0.5, shape: 'cuboid', size: [0.035, 0.035, 0.035] },
+  longBean: { file: 'Veg/Food_LongBean', grams: 5, shape: 'cuboid', size: [0.078, 0.069, 0.36], center: true,
+    scoop: { ...dicedChickenScoop, first: 'longBean' } },
+  tomato: { file: 'Veg/Food_Tomato', grams: 15, shape: 'convexHull', center: true, scoop: tomatoEggScoop },
+  friedEgg: { file: 'Egg/Food_FriedEgg', grams: 25, shape: 'convexHull', center: true, scoop: tomatoEggScoop },
+  onion: { file: 'Veg/Food_Onion', grams: 5, shape: 'convexHull', center: true, scoop: vegetableScoop },
+  stewCarrot: { file: 'Veg/Stew_CarrotChop', grams: 12, shape: 'cuboid', size: [0.23, 0.17, 0.23], center: true, scoop: stewScoop },
+  stewMeat: { file: 'Meat/Stew_MeatChop', grams: 15, shape: 'cuboid', size: [0.23, 0.085, 0.22] },
+  stewPork: { file: 'Meat/Stew_MeatChop01', grams: 8, shape: 'cuboid', size: [0.126, 0.060, 0.112], scoop: stewScoop },
+  bambooShoot: { file: 'Veg/Food_BaboomShoot', grams: 6, shape: 'cuboid', size: [0.14, 0.024, 0.25],
+    scoop: { ...stewScoop, first: 'bambooShoot' } },
+  minced: { file: 'Meat/Food_Minced', grams: 0.8, shape: 'ball', size: [0.061] },
+  eggplant: { file: 'Veg/Stew_Eggplant', grams: 9, shape: 'cuboid', size: [0.23, 0.12, 0.135], center: true,
+    scoop: { ...stewScoop, first: 'eggplant' } },
+  stewTofu: { file: 'Egg/Stew_FriedTofu', grams: 7, shape: 'cuboid', size: [0.151, 0.073, 0.148], center: true },
+  stewEgg: { file: 'Egg/Stew_BraisedEgg', grams: 10, mainTier: 2, shape: 'convexHull', center: true, scoop: mainScoop },
+  stewPotato: { file: 'Carb/Stew_PotatoChop', grams: 14, shape: 'cuboid', size: [0.23, 0.17, 0.23], center: true },
+  stewPumpkin: { file: 'Carb/Stew_Pumpkin', grams: 14, shape: 'cuboid', size: [0.15, 0.12, 0.27], center: true, scoop: stewScoop },
+  bigCucumber: { file: 'Veg/Food_BigCucumber', grams: 10, shape: 'cuboid', size: [0.14, 0.075, 0.32], center: true,
+    scoop: { ...stewScoop, first: 'bigCucumber' } },
+  chickenChop: { file: 'Meat/Food_ChickenChop', grams: 10, shape: 'cuboid', size: [0.22, 0.14, 0.15], scoop: dicedChickenScoop },
+  scallion: { file: 'Veg/Food_Scallion', grams: 0.5, shape: 'cuboid', size: [0.022, 0.025, 0.081] },
+  chili: { file: 'Veg/Food_Chili', grams: 0.5, shape: 'cuboid', size: [0.024, 0.013, 0.097] },
+  chicken: { file: 'Meat/Main_BraisedChickenLeg', grams: 120, mainTier: 1, shape: 'convexHull', center: true, scoop: mainScoop },
+  friedChicken: { file: 'Meat/Main_FriedChickenLeg', grams: 120, mainTier: 1, shape: 'convexHull', center: true, scoop: mainScoop },
+  pork: { file: 'Meat/Main_BraisedPork', grams: 80, mainTier: 1, shape: 'convexHull', center: true, scoop: mainScoop },
+  fish: { file: 'Meat/Main_FriedBeltFish', grams: 85, mainTier: 1, shape: 'convexHull', center: true, scoop: mainScoop },
+  friedMackerel: { file: 'Meat/Main_FriedMackerel', grams: 85, mainTier: 1, shape: 'cuboid',
+    size: [0.23, 0.034, 0.43], center: true, scoop: mainScoop },
+  grilledMackerel: { file: 'Fish/Main_GrilledMackerel', grams: 110, mainTier: 1, shape: 'cuboid',
+    size: [0.31, 0.12, 0.79], center: true, scoop: mainScoop },
+  friedFish: { file: 'Meat/Main_FriedFish', grams: 100, mainTier: 1, shape: 'cuboid',
+    size: [0.28, 0.086, 0.59], center: true, scoop: mainScoop },
+  friedChickenCutlet: { file: 'Meat/Main_FriedChickenCutlet', grams: 140, mainTier: 1, shape: 'cuboid',
+    size: [0.54, 0.050, 0.83], center: true, scoop: mainScoop },
+  friedPorkRibs: { file: 'Meat/Main_FriedPorkRibs', grams: 130, mainTier: 1, shape: 'cuboid',
+    size: [0.55, 0.047, 0.73], center: true, scoop: mainScoop },
+  braisedPorkRibs: { file: 'Meat/Main_BraisedPorkRibs', grams: 130, mainTier: 1, shape: 'cuboid',
+    size: [0.55, 0.047, 0.73], center: true, scoop: mainScoop },
+  sausage: { file: 'Meat/2rdMain_Sausage', grams: 45, mainTier: 2, shape: 'convexHull', center: true, scoop: mainScoop },
+  capelin: { file: 'Fish/2rdMain_Capelin', grams: 30, mainTier: 2, shape: 'convexHull', center: true, scoop: mainScoop },
+  friedWing: { file: 'Meat/2rdMain_FriedWing', grams: 45, mainTier: 2, shape: 'cuboid',
+    size: [0.32, 0.061, 0.31], center: true, scoop: mainScoop },
+  braisedWing: { file: 'Meat/2rdMain_BraisedWing', grams: 45, mainTier: 2, shape: 'cuboid',
+    size: [0.32, 0.061, 0.31], center: true, scoop: mainScoop },
+  sunnyEgg: { file: 'Egg/2rdMain_SunnyEgg', grams: 50, mainTier: 2, shape: 'cuboid',
+    size: [0.48, 0.040, 0.44], center: true, scoop: mainScoop },
+  springRoll: { file: 'Carb/2rdMain_FriedSpringRoll', grams: 45, mainTier: 2, shape: 'cuboid',
+    size: [0.20, 0.15, 0.53], center: true, scoop: mainScoop },
+};
+
+const slicedMainPile = { columns: 2, rows: 2, layers: 2, spacing: [0.95, 1.12, 0.32] };
+const chickenLegPile = { columns: 2, rows: 2, layers: 2, count: 6, spacing: [1.15, 1.10, 0.40] };
+const secondMainPile = { columns: 4, rows: 2, layers: 2, count: 12, spacing: [0.51, 1.42, 0.39] };
+const stewPile = { columns: 8, rows: 5, layers: 2, spacing: [0.43, 0.50, 0.35] };
+const floretPile = { columns: 6, rows: 5, layers: 2, spacing: [0.60, 0.51, 0.37] };
+const menu = [
+  { name: '番茄炒蛋', mix: Array.from({ length: 61 }, (_, i) => Math.floor((i + 1) * 25 / 61) > Math.floor(i * 25 / 61) ? 'friedEgg' : 'tomato'),
+    sauce: { kind: 'red', grams: 420, perScoop: 12 },
+    pile: { columns: 5, rows: 4, layers: 4, count: 61, spacing: [0.65, 0.54, 0.44] } },
+  { name: '洋蔥炒蛋', mix: ['onion', 'onion', 'friedEgg'],
+    rotationGroup: 'stirFry', physicalScoop: true, simplifiedSpoon: true,
+    pile: { columns: 6, rows: 5, layers: 3, spacing: [0.55, 0.49, 0.25] } },
+  { name: '炒白花菜', mix: ['cauliflower', 'cauliflower', 'cauliflower', 'carrot'],
+    rotationGroup: 'floret', physicalScoop: true, pile: floretPile },
+  { name: '烤鯖魚', mix: ['grilledMackerel'], pile: chickenLegPile },
+  { name: '薑絲絲瓜', mix: ['luffa', 'luffa', 'luffa', 'ginger'], rotationGroup: 'cut',
+    sauce: { kind: 'luffa', grams: 420, perScoop: 12 },
+    pile: { columns: 6, rows: 5, layers: 3, spacing: [0.56, 0.49, 0.20] } },
+  { name: '蒜炒菠菜', mix: ['spinach01', 'spinach02', 'spinach01', 'spinach02', 'garlicDice'],
+    rotationGroup: 'side', physicalScoop: true, simplifiedSpoon: true,
+    pile: { columns: 6, rows: 5, layers: 3, spacing: [0.50, 0.49, 0.17] } },
+  { name: '三色豆', mix: ['ham', 'corn', 'bean'], rotationGroup: 'stew', physicalScoop: true, simplifiedSpoon: true,
+    pile: { columns: 13, rows: 5, layers: 4, spacing: [0.24, 0.49, 0.16] } },
+  { name: '滷排骨', mix: ['braisedPorkRibs'], pile: chickenLegPile },
+];
+
+export const stations = [...menu.map((dish, index) => ({
+  ...dish,
+  x: (index % 4 - 1.5) * 3.49,
+  z: Math.floor(index / 4) * 4.52 - 3.22,
+})),
+  { name: '炸春捲', mix: ['springRoll'], pile: secondMainPile, x: 8.725, z: -3.22 },
+  { name: '荷包蛋', mix: ['sunnyEgg'], pile: slicedMainPile, x: 8.725, z: 1.30 },
+];
+export const reserveTrays = [
+  { name: '滷蛋', mix: ['stewEgg'], pile: secondMainPile, x: 160, z: 0, offstage: true },
+  { name: '炒菜豆', mix: ['longBean', 'longBean', 'minced', 'longBean', 'garlicDice'],
+    rotationGroup: 'stirFry', physicalScoop: true, x: 155, z: 0, offstage: true,
+    pile: { columns: 7, rows: 5, layers: 3, spacing: [0.44, 0.50, 0.18] } },
+  { name: '蒸蛋', egg: true, rotationGroup: 'cut', x: 150, z: 0, offstage: true, garnish: {
+    ingredient: 'bean',
+    spots: [[0.06, 0.03], [-0.21, -0.14], [-1.11, -0.85], [0.68, -0.89], [1.33, -0.52],
+      [-1.30, 0.43], [-0.55, 0.71], [0.37, 0.64], [1.20, 0.90], [0.89, 0.12]],
+  } },
+  { name: '滷白菜', mix: ['napa01', 'napa02', 'napa03', 'napa01', 'napa02', 'napa03', 'carrot', 'shiitake'],
+    rotationGroup: 'stew', x: 145, z: 0, offstage: true,
+    sauce: { kind: 'napa', grams: 420, perScoop: 12 },
+    pile: { columns: 5, rows: 4, layers: 4, spacing: [0.69, 0.64, 0.21] } },
+  { name: '炒胡瓜', mix: ['bigCucumber', 'bigCucumber', 'bigCucumber', 'carrot'],
+    rotationGroup: 'stew',
+    sauce: { kind: 'white', grams: 420, perScoop: 12 }, pile: stewPile, x: 140, z: 0, offstage: true },
+  { name: '炒南瓜', mix: ['stewPumpkin', 'stewPumpkin', 'stewPumpkin', 'stewPumpkin', 'stewPumpkin', 'stewPumpkin', 'stewPumpkin', 'chickenChop'], rotationGroup: 'stew',
+    sauce: { kind: 'yellow', grams: 420, perScoop: 12 }, pile: { ...stewPile, count: 56 }, x: 135, z: 0, offstage: true },
+  { name: '炸雞翅', mix: ['friedWing'], pile: secondMainPile, x: 125, z: 0, offstage: true },
+  { name: '紅燒茄子', mix: ['eggplant', 'eggplant', 'minced', 'eggplant', 'eggplant', 'chili'],
+    rotationGroup: 'stew',
+    sauce: { kind: 'brown', grams: 420, perScoop: 12 }, pile: stewPile, x: 120, z: 0, offstage: true },
+  { name: '滷雞翅', mix: ['braisedWing'], pile: secondMainPile, x: 110, z: 0, offstage: true },
+  { name: '香腸', mix: ['sausage'], pile: secondMainPile, x: 115, z: 0, offstage: true },
+  { name: '炒雞丁', mix: ['chickenChop', 'chickenChop', 'chickenChop', 'scallion', 'chili'],
+    rotationGroup: 'stirFry', physicalScoop: true, x: 105, z: 0, offstage: true,
+    pile: { columns: 9, rows: 6, layers: 2, spacing: [0.36, 0.36, 0.29] } },
+  { name: '青江菜', mix: ['bokchoy01', 'bokchoy02', 'bokchoy01', 'bokchoy02', 'ginger'], rotationGroup: 'side',
+    physicalScoop: true, simplifiedSpoon: true,
+    pile: { leafy: true, columns: 5, rows: 4, layers: 4, spacing: [0.68, 0.61, 0.24] }, x: 100, z: 0, offstage: true },
+  { name: '炸雞排', mix: ['friedChickenCutlet'], pile: chickenLegPile, x: 95, z: 0, offstage: true },
+  { name: '炸排骨', mix: ['friedPorkRibs'], pile: chickenLegPile, x: 90, z: 0, offstage: true },
+  { name: '煎土魠魚', mix: ['friedMackerel'], pile: slicedMainPile, x: 80, z: 0, offstage: true },
+  { name: '炸魚', mix: ['friedFish'], pile: slicedMainPile, x: 85, z: 0, offstage: true },
+  { name: '炸雞腿', mix: ['friedChicken'], pile: chickenLegPile, x: 70, z: 0, offstage: true },
+  { name: '煎白帶魚', mix: ['fish'], pile: slicedMainPile, x: 75, z: 0, offstage: true },
+  { name: '家常滷肉', mix: ['stewPork', 'stewTofu', 'stewPotato', 'stewPork', 'stewTofu', 'stewPotato', 'chili', 'scallion'], rotationGroup: 'stew',
+    sauce: { kind: 'brown', grams: 420, perScoop: 12 }, pile: stewPile, x: 65, z: 0, offstage: true },
+  { name: '青花菜', mix: ['broccoli', 'broccoli', 'broccoli', 'carrot'],
+    rotationGroup: 'floret', physicalScoop: true, pile: floretPile, x: 60, z: 0, offstage: true },
+  { name: '咖哩燉菜', mix: ['stewCarrot', 'stewMeat', 'stewPotato'], rotationGroup: 'stew',
+    sauce: { kind: 'yellow', grams: 420, perScoop: 12 }, pile: { ...stewPile, irregular: true }, x: 55, z: 0, offstage: true },
+  { name: '滷雞腿', mix: ['chicken'], pile: chickenLegPile, x: 50, z: 0, offstage: true },
+  { name: '滷肉', mix: ['pork'], pile: { columns: 3, rows: 2, layers: 2, count: 10, spacing: [0.75, 1.12, 0.32] },
+    x: 25, z: 0, offstage: true },
+  { name: '柳葉魚', mix: ['capelin'], pile: secondMainPile, x: 30, z: 0, offstage: true },
+  { name: '火腿玉米', mix: ['ham', 'corn'], rotationGroup: 'side', physicalScoop: true, x: 35, z: 0, offstage: true,
+    pile: { columns: 14, rows: 6, layers: 4, spacing: [0.23, 0.39, 0.17] } },
+  { name: '竹筍滷肉', mix: [...Array(24).fill('bambooShoot'), ...Array(9).fill('stewPork'), ...Array(7).fill('chili')],
+    rotationGroup: 'stew', x: 40, z: 0, offstage: true,
+    sauce: { kind: 'brown', grams: 420, perScoop: 12 }, pile: stewPile },
+  { name: '高麗菜', mix: ['cabbage', 'cabbage01', 'cabbage', 'carrot', 'cabbage01', 'cabbage', 'cabbage01', 'carrot'],
+    rotationGroup: 'stirFry', physicalScoop: true, simplifiedSpoon: true, x: 45, z: 0, offstage: true,
+    pile: { leafy: true, columns: 6, rows: 5, layers: 4, spacing: [0.61, 0.51, 0.21] } },
+];
+
+export const paperDish = { x: 1.745, z: 4.70 };
+export const spoonRest = { x: 4.40, y: 0.035, z: 4.25, yaw: 1.22 };
+
+// Convert a right-angle tray rotation without introducing position drift.
+export const trayToWorld = (tray, x, z) => ({ x: tray.x + z, z: tray.z - x });
+export const worldToTray = (tray, x, z) => ({ x: tray.z - z, z: x - tray.x });

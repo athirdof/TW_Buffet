@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>自助餐</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="importmap">
+    {"imports":{"three":"./node_modules/three/build/three.module.js",
+      "three/addons/":"./node_modules/three/examples/jsm/",
+      "@dimforge/rapier3d-compat":"./node_modules/@dimforge/rapier3d-compat/rapier.mjs"}}
+  </script>
+</head>
+<body>
+  <main>
+
+
+    <div id="view" class="title-mode" aria-label="自助餐 3D 場景"><div id="title-screen"><h2>台式自助餐<span>模擬器</span></h2><div class="title-actions"><button id="start-game" class="action" type="button" disabled>開始夾菜</button>
+        <button id="open-guide" type="button">操作指南</button></div>
+
+      </div><div id="tray-labels" role="group" aria-label="選擇菜盤"></div>
+      <div id="rice-overlay" hidden>  <div hidden role="dialog" aria-modal="true" id="rice-dialog" aria-labelledby="rice-title">
+    <h2 id="rice-title">選擇飯類與份量</h2>
+
+    <div id="rice-options"></div>
+    <button id="rice-cancel" type="button">取消</button>
+  </div>
+      </div>
+      <section id="results" hidden aria-label="本局結算">
+        <h2 id="result-advice"></h2>
+        <div class="result-columns">
+      <section id="balance" hidden aria-label="餐盤搭配">
+        <h2>餐盤搭配</h2>
+        <div id="food-groups"></div>
+      </section>
+          <section id="receipt"><h2>本餐計價</h2><div id="weight" role="status" hidden></div></section>
+        </div>
+        <div class="result-actions">
+          <button id="next-round" class="action" type="button" hidden>下一餐</button>
+          <button id="leave-game" type="button">離開</button>
+        </div>
+      </section>
+      <section id="guide-page" hidden aria-labelledby="guide-heading">
+        <h2 id="guide-heading">操作指南</h2>
+        <ol>
+          <li>點選菜盤進入近景，滑動或點方向箭頭切換菜盤。</li>
+          <li>點菜盤指定下勺位置，用右下角按鈕或 Q、E 調整湯勺角度。</li>
+          <li>按「舀菜」取菜，再按「倒入紙盤」。空白鍵也能執行這兩步。</li>
+          <li>倒菜前可點紙盤指定落點，裝好後按「繼續舀菜」再挑菜。</li>
+          <li>按「取飯」選擇飯類與份量，按「取湯」取得免費附湯。</li>
+          <li>按「算錢」查看餐點、價格和餐盤搭配，按「下一餐」重新選菜。</li>
+        </ol>
+        <button id="close-guide" class="action" type="button">返回標題</button>
+      </section>
+      <div class="tray-controls">
+        <button id="overview" type="button" hidden>回餐檯</button>
+        <button id="weigh" type="button" hidden disabled>算錢</button>
+      </div>
+      <div id="extras" hidden>
+        <button id="get-rice" type="button" aria-haspopup="dialog">取飯</button>
+        <button id="get-soup" type="button" aria-pressed="false">取湯</button>
+      </div>
+      <div id="selected-dishes" role="status" hidden></div>
+      <div class="serve-controls">
+        <button id="resume" class="action" type="button" hidden>繼續舀菜</button>
+        <button id="scoop" type="button" aria-keyshortcuts="Space" hidden disabled>舀菜</button>
+        <button id="pour" type="button" aria-keyshortcuts="Space" hidden disabled>倒入紙盤</button>
+      </div>
+      <div class="turn-controls" role="group" aria-labelledby="turn-label">
+        <span id="turn-label">湯勺角度</span>
+        <button id="rotate-left" type="button" hidden aria-label="逆時針旋轉 15 度" title="逆時針旋轉 15°（Q）">↶</button>
+        <button id="rotate-right" type="button" hidden aria-label="順時針旋轉 15 度" title="順時針旋轉 15°（E）">↷</button>
+      </div>
+      <div id="pan-hints" hidden role="group" aria-label="切換菜盤">
+        <button type="button" class="pan-left" aria-label="向左換盤"></button><button type="button" class="pan-right" aria-label="向右換盤"></button>
+        <button type="button" class="pan-up" aria-label="向上換盤"></button><button type="button" class="pan-down" aria-label="向下換盤"></button>
+      </div>
+    </div>
+    <section class="controls" aria-label="操作">
+      <div class="status"><span id="status" role="status">載入模型中…</span></div>
+    </section>
+    <footer class="author-credit">
+      <span>製作: JUO / 協作: Codex /</span>
+      <a href="https://github.com/athirdof" target="_blank" rel="noopener noreferrer" aria-label="JUO 的 Github頁面（另開分頁）">Github頁面</a>
+    </footer>
+  </main>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

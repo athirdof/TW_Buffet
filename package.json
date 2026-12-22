@@ -1,0 +1,11 @@
+{
+  "name": "tw-buffet",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": { "start": "node server.mjs" },
+  "dependencies": {
+    "@dimforge/rapier3d-compat": "0.19.3",
+    "three": "0.187.0"
+  }
+}
