@@ -485,3 +485,9 @@ button.tray-label { background: transparent; border: 0; box-shadow: none; }
   #results .result-actions button { min-height: 40px; padding: 7px 16px; }
   .serve-controls, .turn-controls, #extras { bottom: max(8px, env(safe-area-inset-bottom)); }
 }
+
+.title-actions #start-game, .title-actions #open-guide {
+  width: min(210px, 70vw); min-height: 48px; height: 48px;
+  padding: 10px 24px; border-radius: 26px;
+  font-size: 18px; line-height: 1.2; font-weight: 600;
+}
