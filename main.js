@@ -926,7 +926,7 @@ async function start() {
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   document.querySelector('#start-game').disabled = false;
   renderer.setAnimationLoop((time) => {
-    pending = settled || atTitle || matchMedia('(pointer: coarse) and (orientation: portrait)').matches ? 0 : pending + Math.min(0.05, (time - (previousTime ?? time)) / 1000);
+    pending = settled || atTitle ? 0 : pending + Math.min(0.05, (time - (previousTime ?? time)) / 1000);
     previousTime = time;
     while (pending >= step) {
       const phaseBeforeTick = game.phase;
