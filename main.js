@@ -905,7 +905,9 @@ async function start() {
     const rise = framingHeight * 0.45;
     const landscapePhone = matchMedia("(pointer: coarse) and (orientation: landscape)").matches;
     let halfHeight = settled
-      ? Math.max(2.65, 3.35 / (portraitResult ? 1 : 0.46) / aspect, framingHeight * 0.54 + 2.1)
+      ? (portraitResult
+        ? Math.max(2.65, 3.35 / aspect, framingHeight * 0.30 + 1.7)
+        : Math.max(2.4, 3.35 / 0.46 / aspect, framingHeight * 0.25 + 1.5))
       : Math.max(2.15, 3.05 / aspect, framingHeight * 0.54 + 1.7);
     if (landscapePhone) halfHeight *= 1.08;
     Object.assign(pourCamera, { left: -halfHeight * aspect, right: halfHeight * aspect, top: halfHeight, bottom: -halfHeight });
@@ -913,7 +915,7 @@ async function start() {
     pourCamera.lookAt(meal.position.x, rise, meal.position.z);
     pourCamera.updateProjectionMatrix();
     if (landscapePhone) pourCamera.translateY(-halfHeight * 0.10);
-    if (portraitResult) pourCamera.translateY(-halfHeight * 0.38);
+    if (portraitResult) pourCamera.translateY(-halfHeight * 0.54);
     pourCamera.updateMatrixWorld();
   }
 
