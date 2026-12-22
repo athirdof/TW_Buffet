@@ -479,3 +479,9 @@ button.tray-label { background: transparent; border: 0; box-shadow: none; }
   #results #receipt { justify-content: flex-start; }
   #results #weight { flex: 1 1 auto; }
 }
+
+@media (pointer: coarse) and (orientation: landscape) {
+  #results .result-actions { padding-top: 14px; padding-bottom: 0; gap: 14px; }
+  #results .result-actions button { min-height: 40px; padding: 7px 16px; }
+  .serve-controls, .turn-controls, #extras { bottom: max(8px, env(safe-area-inset-bottom)); }
+}
