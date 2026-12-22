@@ -64,9 +64,7 @@ async function start() {
     captureButton.disabled = true;
     try {
       const module = await import('./node_modules/html2canvas/dist/html2canvas.esm.js');
-      if (settled && view.clientWidth < view.clientHeight) {
-      renderer.setViewport(0, view.clientHeight * 0.5, view.clientWidth, view.clientHeight * 0.5);
-    } else renderer.setViewport(0, 0, view.clientWidth, view.clientHeight);
+      renderer.setViewport(0, 0, view.clientWidth, view.clientHeight);
     renderer.render(scene, activeCamera());
       const picture = renderer.domElement.toDataURL('image/png');
       const image = new Image();
@@ -903,7 +901,7 @@ async function start() {
   }
   function framePaper(aspect) {
     const portraitResult = settled && aspect < 1;
-    if (portraitResult) aspect /= 0.5;
+
     const rise = framingHeight * 0.45;
     const landscapePhone = matchMedia("(pointer: coarse) and (orientation: landscape)").matches;
     let halfHeight = settled
@@ -915,6 +913,7 @@ async function start() {
     pourCamera.lookAt(meal.position.x, rise, meal.position.z);
     pourCamera.updateProjectionMatrix();
     if (landscapePhone) pourCamera.translateY(-halfHeight * 0.10);
+    if (portraitResult) pourCamera.translateY(-halfHeight * 0.38);
     pourCamera.updateMatrixWorld();
   }
 

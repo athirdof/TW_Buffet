@@ -519,3 +519,13 @@ button.tray-label { background: transparent; border: 0; box-shadow: none; }
   #results #weight p { font-size: 12px; margin-bottom: 4px; }
   #results .result-actions { padding-top: 4px; gap: 8px; }
 }
+
+@media (max-width: 600px) and (orientation: portrait) {
+  #view #results:not([hidden]) { top: 0; display: block; padding: 16px 12px; }
+  #results #result-advice { position: absolute; top: max(16px, env(safe-area-inset-top)); left: 12px; right: 12px; font-size: 30px; }
+  #results .result-columns { position: absolute; top: 53%; bottom: 80px; left: 12px; right: 12px; display: flex; gap: 12px; }
+  #results #balance, #results #receipt { width: calc(50% - 6px); flex: 1 1 0; min-width: 0; max-height: 100%; overflow: auto; padding: 4px; }
+  #results #total-price { font-size: clamp(19px, 5.5vw, 24px); white-space: normal; }
+  #results #weight { overflow: visible; flex-shrink: 0; }
+  #results .result-actions { position: absolute; bottom: max(12px, env(safe-area-inset-bottom)); left: 12px; right: 12px; padding: 0; }
+}
