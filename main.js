@@ -935,7 +935,7 @@ async function start() {
       pending -= step;
     }
     const pouring = showPaper();
-    captureButton.hidden = atTitle || !pouring;
+    captureButton.hidden = atTitle || !settled;
     panHints.hidden = pouring || !focusedTray || game.moving;
     const viewChanged = pouring !== wasPouring || focusedTray !== renderedFocus;
     if (viewChanged) transition.remove();
