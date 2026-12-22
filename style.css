@@ -413,3 +413,12 @@ button.tray-label { background: transparent; border: 0; box-shadow: none; }
 }
 
 @media (pointer: coarse) and (orientation: portrait) { #view.title-mode > #rotate-phone:not([hidden]) { visibility: visible; } }
+
+@media (max-width: 600px), (pointer: coarse) {
+  #weigh { top: max(16px, env(safe-area-inset-top, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); bottom: auto; transform: none; }
+  #view { height: 100vh; height: 100dvh; }
+}
+@media (max-width: 600px) and (orientation: portrait) {
+  #rotate-phone:not([hidden]) { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; background: #922b32; color: #ffff00; padding: 24px; text-align: center; }
+  #view.title-mode > #rotate-phone:not([hidden]) { visibility: visible; }
+}
