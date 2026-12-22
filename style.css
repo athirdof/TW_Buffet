@@ -491,3 +491,12 @@ button.tray-label { background: transparent; border: 0; box-shadow: none; }
   padding: 10px 24px; border-radius: 26px;
   font-size: 18px; line-height: 1.2; font-weight: 600;
 }
+
+#results .result-actions button,
+#results .result-actions #capture {
+  position: static; transform: none;
+  width: clamp(88px, 15vw, 136px); min-width: 0;
+  height: 48px; min-height: 48px;
+  padding: 8px 10px; border-radius: 12px;
+  font-size: 16px; font-weight: 600; line-height: 1.2;
+}

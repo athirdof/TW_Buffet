@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>自助餐</title>
-  <link rel="stylesheet" href="./style.css?v=title-buttons-1">
+  <link rel="stylesheet" href="./style.css?v=share-buttons-1">
   <script type="importmap">
     {"imports":{"three":"./node_modules/three/build/three.module.js",
       "three/addons/":"./node_modules/three/examples/jsm/",
@@ -36,9 +36,9 @@
           <section id="receipt"><h2>本餐計價</h2><div id="total-price"></div><div id="weight" role="status" hidden></div></section>
         </div>
         <div class="result-actions">
-<button id="capture" hidden type="button" aria-label="儲存遊玩截圖">截圖</button>
           <button id="next-round" class="action" type="button" hidden>下一餐</button>
           <button id="leave-game" type="button">離開</button>
+          <button id="capture" hidden type="button" aria-label="儲存遊玩截圖">截圖分享</button>
         </div>
       </section>
       <section id="guide-page" hidden aria-labelledby="guide-heading">
@@ -93,6 +93,6 @@
     <button id="save-capture" type="button">儲存／分享</button>
     <button id="close-capture" type="button">關閉</button>
   </dialog>
-  <script type="module" src="./main.js?v=title-buttons-1"></script>
+  <script type="module" src="./main.js?v=share-buttons-1"></script>
 </body>
 </html>
