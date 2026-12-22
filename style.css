@@ -467,3 +467,15 @@ button.tray-label { background: transparent; border: 0; box-shadow: none; }
 
 #rice-overlay { overscroll-behavior: contain; }
 #rice-dialog { overscroll-behavior: contain; overflow-anchor: none; }
+
+#results .result-actions { flex-shrink: 0; flex-wrap: wrap; gap: 10px; }
+#results #capture { position: static; transform: none; min-width: 80px; font-size: 16px; padding: 9px 16px; z-index: auto; }
+#results #weight { overflow: auto; }
+@media (max-width: 600px) and (orientation: portrait) {
+  #results #balance, #results #receipt { background: transparent; border-radius: 0; padding: 4px; max-height: 42%; }
+  #results .result-actions button { min-width: 80px; padding: 9px 12px; font-size: 16px; }
+}
+@media (pointer: coarse) and (orientation: landscape) {
+  #results #receipt { justify-content: flex-start; }
+  #results #weight { flex: 1 1 auto; }
+}
