@@ -399,3 +399,17 @@ button.tray-label { background: transparent; border: 0; box-shadow: none; }
   }
   .title-actions { bottom: max(20px, env(safe-area-inset-bottom)); }
 }
+
+#rotate-phone { display: none; }
+@media (pointer: coarse) and (orientation: portrait) {
+  #rotate-phone {
+    position: fixed; inset: 0; z-index: 100;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 18px; padding: 24px; background: #922b32; color: #ffff00; text-align: center;
+  }
+  #rotate-phone strong { font-size: 28px; }
+  #rotate-phone p { font-size: 16px; }
+  .phone-outline { width: 85px; height: 46px; border: 3px solid #ffff00; border-radius: 8px; transform: rotate(-15deg); }
+}
+
+@media (pointer: coarse) and (orientation: portrait) { #view.title-mode > #rotate-phone { visibility: visible; } }
