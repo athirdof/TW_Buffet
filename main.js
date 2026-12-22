@@ -112,6 +112,9 @@ async function start() {
     document.querySelector('#start-game').focus();
   });
   document.querySelector('#start-game').addEventListener('click', () => {
+    if (matchMedia('(pointer: coarse)').matches && !document.fullscreenElement && view.requestFullscreen) {
+      view.requestFullscreen().catch(() => {});
+    }
     atTitle = false;
     controls.hidden = false;
     titleScreen.hidden = true;
