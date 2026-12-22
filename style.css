@@ -422,3 +422,19 @@ button.tray-label { background: transparent; border: 0; box-shadow: none; }
   #rotate-phone:not([hidden]) { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; background: #922b32; color: #ffff00; padding: 24px; text-align: center; }
   #view.title-mode > #rotate-phone:not([hidden]) { visibility: visible; }
 }
+
+#total-price { font-size: clamp(22px, 3vw, 34px); font-weight: 800; color: #922b32; margin: 6px 0 12px; line-height: 1.25; }
+#weight p:last-child { border: 0; padding: 0; font-weight: inherit; }
+#receipt { display: flex; flex-direction: column; }
+#receipt h2, #total-price { flex-shrink: 0; }
+#weight { min-height: 0; overflow: auto; }
+@media (pointer: coarse) and (orientation: landscape) {
+  #results { padding: 12px max(16px, env(safe-area-inset-right)) !important; }
+  #results #result-advice { font-size: clamp(22px, 4vh, 32px); margin-bottom: 4px; }
+  #results #balance, #results #receipt { align-self: stretch; display: flex; flex-direction: column; justify-content: center; max-height: 100%; overflow: hidden; }
+  #results #weight { flex: 0 1 auto; }
+  #weight p { font-size: 13px; margin-bottom: 4px; }
+  #total-price { font-size: clamp(22px, 5vh, 32px); margin: 4px 0 8px; }
+  #title-screen:not([hidden]) { justify-content: flex-start; padding-top: max(14px, env(safe-area-inset-top)); padding-bottom: 120px; }
+  #title-screen h2 { font-size: min(7vw, 15vh); }
+}

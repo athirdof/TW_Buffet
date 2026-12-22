@@ -602,7 +602,385 @@ async function start() {
       '　' + option.name + ' NT$' + option.price.toFixed(2) +
       (wantsSoup ? '　附湯 免費' : '') +
       '　總價 NT$' + (sidePrice + mainPrice + secondMainPrice + option.price).toFixed(2);
-    weight.replaceChildren(...weight.textContent.split('　').filter(Boolean).map(text => {
+    const totalPrice = sidePrice + mainPrice + secondMainPrice + option.price;
+    document.querySelector('#total-price').textContent = '總價 NT('　').filter(Boolean).map(text => {
+      const row = document.createElement('p');
+      row.textContent = text;
+      return row;
+    }));
+    document.querySelector('#result-advice').textContent = '謝謝光臨!';
+    results.hidden = controls.hidden = false;
+    controls.hidden = true;
+    nextRound.hidden = false;
+    settled = true;
+    framePaper(view.clientWidth / view.clientHeight);
+    extras.hidden = true;
+    updateExtras();
+    reviewing = false;
+    selectedDishes.hidden = resume.hidden = true;
+    selectedDishes.textContent = '';
+    overview.hidden = weigh.hidden = true;
+    actions.scoop.hidden = actions.pour.hidden = true;
+    rotateLeft.hidden = rotateRight.hidden = true;
+    swipe = slide = null;
+    dropAim.visible = false;
+    for (const button of document.querySelectorAll('.buttons button')) button.hidden = button !== nextRound;
+    status.textContent = '本局結算';
+    nextRound.focus();
+  }
+  nextRound.addEventListener('click', () => {
+    settled = false;
+    framePaper(view.clientWidth / view.clientHeight);
+    reviewing = false;
+    swipe = slide = null;
+    results.hidden = true;
+    controls.hidden = false;
+    resetExtras();
+    balance.hidden = nextRound.hidden = weight.hidden = true;
+    weight.textContent = '';
+    weigh.hidden = false;
+    game.nextMenu();
+    refreshInstances = true;
+    positionTrays();
+    focusedTray = null;
+    updateTrayVisibility();
+    updateControls();
+    status.textContent = '下一輪菜色已更換。';
+  });
+  updateControls();
+
+  function turn(direction) {
+    if (game.phase === 'scoop') game.rotateScoop(direction);
+    else game.rotatePlacement(direction);
+    updateDropAim();
+  }
+  function bindRotation(button, direction) {
+    let timer;
+    function stop() {
+      clearTimeout(timer);
+    }
+    function repeat() {
+      if (button.hidden || settled || game.moving) return;
+      turn(direction);
+      timer = setTimeout(repeat, 140);
+    }
+    button.addEventListener('pointerdown', event => {
+      if (!event.isPrimary || event.button !== 0) return;
+      button.setPointerCapture(event.pointerId);
+      turn(direction);
+      timer = setTimeout(repeat, 420);
+    });
+    button.addEventListener('lostpointercapture', stop);
+    window.addEventListener('blur', stop);
+    button.addEventListener('click', event => {
+      if (event.detail === 0 && !button.hidden) turn(direction);
+    });
+  }
+  bindRotation(rotateLeft, 1);
+  bindRotation(rotateRight, -1);
+  window.addEventListener('keydown', (event) => {
+    if (atTitle || settled || !riceOverlay.hidden || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.code === 'Space') {
+      if (event.target === weigh || extras.contains(event.target)) return;
+      if (reviewing) { event.preventDefault(); resume.click(); return; }
+      event.preventDefault();
+      actions[game.phase].click();
+    }
+    else if (event.code === 'KeyQ' && !rotateLeft.hidden) rotateLeft.click();
+    else if (event.code === 'KeyE' && !rotateRight.hidden) rotateRight.click();
+  });
+
+  const raycaster = new THREE.Raycaster();
+  const canvas = renderer.domElement;
+  let swipe = null;
+  let slide = null;
+  const counterPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+  canvas.addEventListener('pointerleave', () => {
+    if (!focusedTray && !showPaper()) dropAim.visible = false;
+  });
+  function previewSpoon(event) {
+    if (!focusedTray && !showPaper() && !game.moving && event.pointerType !== 'touch') aimAtPoint(event, true);
+  }
+  canvas.addEventListener('pointerenter', previewSpoon);
+  canvas.addEventListener('pointermove', previewSpoon);
+  canvas.style.touchAction = 'none';
+  canvas.addEventListener('pointerdown', (event) => {
+    if (settled || reviewing || game.moving || !event.isPrimary || event.button !== 0) return;
+    if (focusedTray && game.phase === 'scoop') {
+      canvas.setPointerCapture(event.pointerId);
+      swipe = { id: event.pointerId, x: event.clientX, y: event.clientY, tray: focusedTray };
+    } else aimAtPoint(event);
+  });
+  canvas.addEventListener('pointercancel', () => { swipe = null; });
+  canvas.addEventListener('lostpointercapture', event => {
+    if (swipe?.id === event.pointerId) swipe = null;
+  });
+  canvas.addEventListener('pointerup', event => {
+    if (swipe?.id !== event.pointerId) return;
+    const start = swipe;
+    swipe = null;
+    if (game.moving || game.phase !== 'scoop' || start.tray !== focusedTray) return;
+    const dx = start.x - event.clientX;
+    const dy = start.y - event.clientY;
+    const distance = Math.hypot(dx, dy);
+    if (distance < 10) return aimAtPoint(event);
+    if (distance < 36) return;
+    const horizontal = Math.abs(dx) >= Math.abs(dy);
+    const axis = horizontal ? 'x' : 'z';
+    const direction = Math.sign(horizontal ? dx : dy);
+    moveToNeighbor(axis, direction);
+  });
+
+  function moveToNeighbor(axis, direction) {
+    if (!focusedTray || game.moving || showPaper()) return;
+    const target = adjacentTray(axis, direction);
+    if (target < 0) return;
+    const from = trayCamera.position.clone();
+    selectTray(target);
+    slide = { from, to: trayCamera.position.clone(), start: performance.now(), tray: focusedTray };
+  }
+
+  function aimAtPoint(event, preview = false) {
+    const bounds = renderer.domElement.getBoundingClientRect();
+    raycaster.setFromCamera({
+      x: (event.clientX - bounds.left) / bounds.width * 2 - 1,
+      y: 1 - (event.clientY - bounds.top) / bounds.height * 2,
+    }, activeCamera());
+    if (preview) {
+      raycaster.ray.intersectPlane(counterPlane, dropAim.position);
+      dropAim.rotation.y = game.scoopAim.yaw;
+      dropAim.scale.setScalar(1.35);
+      dropAim.visible = true;
+      return;
+    }
+    if (game.phase === 'pour') {
+      if (game.aimAtPaper(raycaster.ray)) {
+        updateDropAim();
+        status.textContent = '已指定落點。可轉方向，或按空白鍵倒下。';
+      }
+      return;
+    }
+    let nearest;
+    let trayIndex = -1;
+    trayViews.forEach(({ plate, whole, cut }, index) => {
+      const tray = game.trays[index];
+      if (tray.offstage || (focusedTray && tray !== focusedTray)) return;
+      const surfaces = whole ? [plate, whole.visible ? whole : cut] : [plate];
+      const hit = raycaster.intersectObjects(surfaces)[0];
+      if (hit && (!nearest || hit.distance < nearest.distance)) {
+        nearest = hit;
+        trayIndex = index;
+      }
+    });
+    if (nearest) selectTray(trayIndex, nearest.point.x, nearest.point.z);
+  }
+
+  // Center the projected plate edges, including the raised rims in the tilted view.
+  const buffetBounds = new THREE.Box3();
+  const vertex = new THREE.Vector3();
+  for (const [index, { plate }] of trayViews.entries()) {
+    if (game.trays[index].offstage) continue;
+    plate.updateMatrixWorld(true);
+    plate.traverse(mesh => {
+      if (!mesh.isMesh) return;
+      const positions = mesh.geometry.attributes.position;
+      for (let i = 0; i < positions.count; i++) {
+        vertex.fromBufferAttribute(positions, i).applyMatrix4(mesh.matrixWorld).applyMatrix4(camera.matrixWorldInverse);
+        buffetBounds.expandByPoint(vertex);
+      }
+    });
+  }
+  const buffetCenter = buffetBounds.getCenter(new THREE.Vector3());
+  camera.translateX(buffetCenter.x);
+  camera.translateY(buffetCenter.y);
+  camera.updateMatrixWorld();
+
+  function positionTrays() {
+    trayViews.forEach(({ button, plate, whole, cut }, index) => {
+      const tray = game.trays[index];
+      plate.visible = !tray.offstage;
+      button.hidden = Boolean(tray.offstage);
+      plate.position.set(tray.x, 0, tray.z);
+      whole?.position.set(tray.x, 0, tray.z);
+      cut?.position.set(tray.x, 0, tray.z);
+      const point = new THREE.Vector3(tray.x, 1.02, tray.z - 1.76).project(camera);
+      button.style.left = ((point.x + 1) * 50) + '%';
+      button.style.top = ((1 - point.y) * 50) + '%';
+    });
+  }
+
+  let framingHeight = 0;
+  const trayFrustum = new THREE.Frustum();
+  const trayBounds = new THREE.Box3();
+  function updateTrayVisibility() {
+    if (focusedTray) {
+      trayFrustum.setFromProjectionMatrix(
+        new THREE.Matrix4().multiplyMatrices(trayCamera.projectionMatrix, trayCamera.matrixWorldInverse)
+      );
+    }
+    for (const [tray, group] of trayGroups) {
+      // Include partial plates and their food at the edges of the close-up.
+      trayBounds.min.set(tray.x - 1.75, 0, tray.z - 2.26);
+      trayBounds.max.set(tray.x + 1.75, 1.2, tray.z + 2.26);
+      group.visible = !tray.offstage && (!focusedTray || trayFrustum.intersectsBox(trayBounds));
+    }
+  }
+  function frameTray(aspect) {
+    if (!focusedTray) return;
+    slide = null;
+    const { x, z } = focusedTray;
+    const halfHeight = Math.max(2.4, 2.2 / aspect);
+    Object.assign(trayCamera, { left: -halfHeight * aspect, right: halfHeight * aspect, top: halfHeight, bottom: -halfHeight });
+    trayCamera.position.set(x, 23, z + 14);
+    trayCamera.lookAt(x, 0.48, z);
+    trayCamera.updateProjectionMatrix();
+    trayCamera.updateMatrixWorld();
+  }
+  function framePaper(aspect) {
+    const rise = framingHeight * 0.45;
+    const halfHeight = settled
+      ? Math.max(2.65, 3.35 / 0.46 / aspect, framingHeight * 0.54 + 2.1)
+      : Math.max(2.15, 3.05 / aspect, framingHeight * 0.54 + 1.7);
+    Object.assign(pourCamera, { left: -halfHeight * aspect, right: halfHeight * aspect, top: halfHeight, bottom: -halfHeight });
+    pourCamera.position.set(meal.position.x, 23 + rise, meal.position.z + 14);
+    pourCamera.lookAt(meal.position.x, rise, meal.position.z);
+    pourCamera.updateProjectionMatrix();
+    pourCamera.updateMatrixWorld();
+  }
+
+  function resize() {
+    const width = view.clientWidth;
+    const height = view.clientHeight;
+    const aspect = width / height;
+    const halfHeight = Math.max(5.95, 9.25 / aspect);
+    Object.assign(camera, { left: -halfHeight * aspect, right: halfHeight * aspect, top: halfHeight, bottom: -halfHeight });
+    camera.updateProjectionMatrix();
+    framePaper(aspect);
+    frameTray(aspect);
+    updateTrayVisibility();
+    renderer.setSize(width, height, false);
+    positionTrays();
+  }
+  new ResizeObserver(resize).observe(view);
+  resize();
+
+  let previousTime;
+  let lastShadowTime = -Infinity;
+  let shadowDirty = true;
+  let pending = 0;
+  let wasPouring;
+  let renderedFocus;
+  const transition = document.createElement('canvas');
+  transition.style.cssText = 'position:absolute;inset:0;pointer-events:none';
+  const snapshot = transition.getContext('2d');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  document.querySelector('#start-game').disabled = false;
+  renderer.setAnimationLoop((time) => {
+    pending = settled || atTitle || matchMedia('(pointer: coarse) and (orientation: portrait)').matches ? 0 : pending + Math.min(0.05, (time - (previousTime ?? time)) / 1000);
+    previousTime = time;
+    while (pending >= step) {
+      const phaseBeforeTick = game.phase;
+      game.tick();
+      if (phaseBeforeTick === 'pour' && game.phase === 'scoop') reviewing = true;
+      pending -= step;
+    }
+    const pouring = showPaper();
+    panHints.hidden = pouring || !focusedTray || game.moving;
+    const viewChanged = pouring !== wasPouring || focusedTray !== renderedFocus;
+    if (viewChanged) transition.remove();
+    if (pouring && !reviewing && !settled && wasPouring === false && !reducedMotion.matches && snapshot) {
+      // Redraw the last scoop pose before replacing the visible meshes.
+      renderer.render(scene, trayCamera);
+      transition.width = canvas.width;
+      transition.height = canvas.height;
+      snapshot.drawImage(canvas, 0, 0);
+      view.append(transition);
+      transition.animate([{ opacity: 1 }, { opacity: 0 }], {
+        duration: 220, easing: 'ease-in-out', fill: 'forwards',
+      }).onfinish = () => transition.remove();
+    }
+    spoon.position.copy(game.spoon.translation());
+    spoon.quaternion.copy(game.spoon.rotation());
+    const requiredHeight = Math.ceil(game.stackHeight);
+    if (requiredHeight !== framingHeight && !game.moving) {
+      framingHeight = requiredHeight;
+      framePaper(view.clientWidth / view.clientHeight);
+    }
+    const opacity = game.spoonOpacity;
+    spoon.visible = !settled && opacity > 0;
+    for (const mesh of spoonMeshes) {
+      mesh.material.opacity = opacity;
+      mesh.castShadow = opacity === 1;
+    }
+    if (slide) {
+      const t = game.moving || slide.tray !== focusedTray ? 1 :
+        THREE.MathUtils.clamp((time - slide.start) / 240, 0, 1);
+      trayCamera.position.lerpVectors(slide.from, slide.to, t * t * (3 - 2 * t));
+      trayCamera.updateMatrixWorld();
+      updateTrayVisibility();
+      if (t === 1) slide = null;
+    }
+    if (viewChanged) {
+      labels.hidden = pouring || Boolean(focusedTray);
+
+      updateTrayVisibility();
+      buffetView.visible = !pouring;
+      paperView.visible = pouring;
+      wasPouring = pouring;
+      renderedFocus = focusedTray;
+      shadowDirty = true;
+    }
+    shadowDirty ||= game.moving || refreshInstances || previousMoving !== game.moving;
+    for (const { mesh, portions, sleeping, slots } of batches) {
+      let changed = false;
+      let count = 0;
+      portions.forEach(({ body, parked, served, held, tray }, index) => {
+        if (!(held || (pouring ? served : !served && trayGroups.get(tray).visible))) {
+          slots[index] = -1;
+          return;
+        }
+        const slot = count++;
+        const needsUpload = refreshInstances || slots[index] !== slot;
+        slots[index] = slot;
+        if (!needsUpload && parked && sleeping[index]) return;
+        const asleep = body.isSleeping() || body.isFixed();
+        if (!needsUpload && asleep && sleeping[index]) return;
+        sleeping[index] = asleep;
+        instancePose.position.copy(body.translation());
+        instancePose.quaternion.copy(body.rotation());
+        instancePose.updateMatrix();
+        mesh.setMatrixAt(slot, instancePose.matrix);
+        changed = true;
+      });
+      mesh.count = count;
+      mesh.visible = count > 0;
+      if (changed) {
+        mesh.instanceMatrix.needsUpdate = true;
+        shadowDirty = true;
+      }
+    }
+    refreshInstances = false;
+    renderEggs();
+    renderSauce();
+    shadowDirty ||= game.cutPieces.some(({ body }) => body && !body.isSleeping());
+    // Moving food and its shadow must use the same pose in the paper close-up.
+    if (shadowDirty && (pouring || viewChanged || time - lastShadowTime >= 1000 / 30)) {
+      renderer.shadowMap.needsUpdate = true;
+      shadowDirty = false;
+      lastShadowTime = time;
+    }
+    updateControls();
+    if (paperView.visible && soup.visible) updateSteam(time / 1000);
+    renderer.render(scene, activeCamera());
+  });
+}
+
+start().catch((error) => {
+  console.error(error);
+  status.textContent = '場景載入失敗。請確認模型檔案和瀏覽器的 WebGL 支援，再重新整理。';
+});
+ + totalPrice.toFixed(2);
+    weight.replaceChildren(...weight.textContent.split('　').filter(text => text && !text.startsWith('總價')).map(text => {
       const row = document.createElement('p');
       row.textContent = text;
       return row;
