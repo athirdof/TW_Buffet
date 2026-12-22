@@ -464,3 +464,6 @@ button.tray-label { background: transparent; border: 0; box-shadow: none; }
   padding: 14px 22px; border-radius: 14px; background: rgb(146 43 50 / 94%);
   color: #ffff00; font-weight: 700; font-size: clamp(20px, 3vw, 30px);
 }
+
+#rice-overlay { overscroll-behavior: contain; }
+#rice-dialog { overscroll-behavior: contain; overflow-anchor: none; }

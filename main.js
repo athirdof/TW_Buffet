@@ -18,7 +18,7 @@ const riceDialog = document.querySelector('#rice-dialog');
 const riceOverlay = document.querySelector('#rice-overlay');
 function closeRiceMenu() {
   riceOverlay.hidden = riceDialog.hidden = true;
-  document.querySelector('#get-rice').focus();
+  document.querySelector('#get-rice').focus({ preventScroll: true });
 }
 const noRice = { name: '不加飯', price: 0 };
 const riceOptions = [
@@ -587,7 +587,9 @@ async function start() {
       canvas.parentElement.setAttribute('aria-pressed', String(model === chosenRice.model));
     }
     riceOverlay.hidden = riceDialog.hidden = false;
-    document.querySelector('#rice-options button').focus();
+    requestAnimationFrame(() => {
+      if (!riceOverlay.hidden) document.querySelector('#rice-options button').focus({ preventScroll: true });
+    });
   });
   getSoup.addEventListener('click', () => {
     wantsSoup = !wantsSoup;
@@ -602,8 +604,8 @@ async function start() {
     if (event.key === 'Tab') {
       const buttons = [...riceDialog.querySelectorAll('button')];
       const first = buttons[0], last = buttons.at(-1);
-      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
-      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus({ preventScroll: true }); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus({ preventScroll: true }); }
     }
   });
   document.querySelector('#rice-cancel').addEventListener('click', () => closeRiceMenu());
