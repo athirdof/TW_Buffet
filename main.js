@@ -165,11 +165,19 @@ async function start() {
     view.classList.add('title-mode');
     document.querySelector('#start-game').focus();
   });
+  const chooseTrayHint = document.querySelector('#choose-tray-hint');
+  let hintTimer;
+  function showChooseTrayHint() {
+    clearTimeout(hintTimer);
+    chooseTrayHint.hidden = false;
+    hintTimer = setTimeout(() => { chooseTrayHint.hidden = true; }, 5000);
+  }
   document.querySelector('#start-game').addEventListener('click', () => {
     atTitle = false;
     controls.hidden = false;
     titleScreen.hidden = true;
     view.classList.remove('title-mode');
+    showChooseTrayHint();
   });
   const nextRound = document.querySelector('#next-round');
   const showPaper = () => settled || reviewing || game.phase === 'pour';
@@ -509,6 +517,8 @@ async function start() {
 
   function selectTray(index, x, z) {
     if (settled || game.phase !== 'scoop' || game.moving) return;
+    chooseTrayHint.hidden = true;
+    clearTimeout(hintTimer);
     game.select(index, x, z);
     focusedTray = game.trays[index];
     frameTray(view.clientWidth / view.clientHeight);

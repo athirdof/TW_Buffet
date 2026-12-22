@@ -457,3 +457,10 @@ button.tray-label { background: transparent; border: 0; box-shadow: none; }
   #results #total-price { font-size: 23px; margin: 6px 0; }
   #title-screen h2 { font-size: clamp(40px, 9vw, 58px); }
 }
+
+#choose-tray-hint {
+  position: absolute; top: 45%; left: 50%; transform: translate(-50%, -50%);
+  z-index: 8; pointer-events: none; white-space: nowrap;
+  padding: 14px 22px; border-radius: 14px; background: rgb(146 43 50 / 94%);
+  color: #ffff00; font-weight: 700; font-size: clamp(20px, 3vw, 30px);
+}
