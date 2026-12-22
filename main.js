@@ -916,6 +916,16 @@ async function start() {
     pourCamera.updateProjectionMatrix();
     if (landscapePhone) pourCamera.translateY(-halfHeight * 0.10);
     if (portraitResult) pourCamera.translateY(-halfHeight * 0.54);
+    if (settled && !portraitResult) {
+      pourCamera.updateMatrixWorld();
+      const bounds = new THREE.Box3().setFromObject(trayBase);
+      const bottom = bounds.min.clone().project(pourCamera).y;
+      const row = document.querySelector('.result-actions').getBoundingClientRect();
+      const screen = view.getBoundingClientRect();
+      const lowerLimit = 1 - 2 * (row.top - screen.top - 14) / screen.height;
+      // Translate along the camera's vertical axis to reserve the entire button row.
+      if (bottom < lowerLimit) pourCamera.translateY((bottom - lowerLimit) * halfHeight);
+    }
     pourCamera.updateMatrixWorld();
   }
 
