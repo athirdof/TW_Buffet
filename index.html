@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>自助餐</title>
-  <link rel="stylesheet" href="./style.css?v=mobile-layout-4">
+  <link rel="stylesheet" href="./style.css?v=capture-1">
   <script type="importmap">
     {"imports":{"three":"./node_modules/three/build/three.module.js",
       "three/addons/":"./node_modules/three/examples/jsm/",
@@ -57,6 +57,7 @@
         </ol>
         <button id="close-guide" class="action" type="button">返回標題</button>
       </section>
+      <button id="capture" type="button" aria-label="儲存遊玩截圖">截圖</button>
       <div class="tray-controls">
         <button id="overview" type="button" hidden>回餐檯</button>
         <button id="weigh" type="button" hidden disabled>算錢</button>
@@ -90,6 +91,12 @@
     </footer>
   </main>
 
+  <dialog id="capture-preview" aria-label="遊玩截圖">
+    <img id="capture-image" alt="遊玩截圖">
+    <p>可長按圖片儲存，或按下方按鈕。</p>
+    <button id="save-capture" type="button">儲存／分享</button>
+    <button id="close-capture" type="button">關閉</button>
+  </dialog>
   <script type="module" src="./main.js?v=mobile-layout-3"></script>
 </body>
 </html>

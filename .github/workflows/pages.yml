@@ -30,6 +30,8 @@ jobs:
           cp -r Models site/
           cp -r node_modules/three/build node_modules/three/examples site/node_modules/three/
           cp node_modules/@dimforge/rapier3d-compat/rapier.mjs site/node_modules/@dimforge/rapier3d-compat/
+          mkdir -p site/node_modules/html2canvas/dist
+          cp node_modules/html2canvas/dist/html2canvas.esm.js site/node_modules/html2canvas/dist/
           touch site/.nojekyll
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

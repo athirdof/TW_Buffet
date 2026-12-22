@@ -57,6 +57,60 @@ async function start() {
   const game = createBuffet(assets, layouts);
   game.nextMenu();
 
+  const captureButton = document.querySelector('#capture');
+  const capturePreview = document.querySelector('#capture-preview');
+  let captureFile, captureUrl;
+  captureButton.addEventListener('click', async () => {
+    captureButton.disabled = true;
+    try {
+      const module = await import('./node_modules/html2canvas/dist/html2canvas.esm.js');
+      renderer.render(scene, activeCamera());
+      const picture = renderer.domElement.toDataURL('image/png');
+      const image = new Image();
+      image.src = picture;
+      await image.decode();
+      const output = await module.default(view, {
+        scale: Math.min(devicePixelRatio, 2), backgroundColor: '#e1c98f', logging: false,
+        ignoreElements: element => element.id === 'capture',
+        onclone: document => {
+          const canvas = document.querySelector('#view > canvas');
+          if (canvas) {
+            const replacement = document.createElement('img');
+            replacement.src = picture;
+            replacement.style.cssText = 'display:block;width:100%;height:100%';
+            canvas.replaceWith(replacement);
+          }
+        },
+      });
+      const blob = await new Promise(resolve => output.toBlob(resolve, 'image/png'));
+      if (!blob) throw new Error('無法產生圖片');
+      captureFile = new File([blob], 'TW-Buffet-' + Date.now() + '.png', { type: 'image/png' });
+      if (captureUrl) URL.revokeObjectURL(captureUrl);
+      captureUrl = URL.createObjectURL(blob);
+      document.querySelector('#capture-image').src = captureUrl;
+      capturePreview.showModal();
+    } catch (error) {
+      console.error(error);
+      alert('截圖失敗，請再試一次。');
+    } finally { captureButton.disabled = false; }
+  });
+  document.querySelector('#save-capture').addEventListener('click', async () => {
+    if (!captureFile) return;
+    try {
+      if (navigator.canShare?.({ files: [captureFile] })) {
+        await navigator.share({ files: [captureFile], title: '台式自助餐' });
+      } else {
+        const link = document.createElement('a');
+        link.href = captureUrl;
+        link.download = captureFile.name;
+        link.click();
+      }
+    } catch (error) {
+      if (error.name !== 'AbortError') alert('請長按預覽圖片儲存。');
+    }
+  });
+  document.querySelector('#close-capture').addEventListener('click', () => capturePreview.close());
+
   const scene = new THREE.Scene();
   scene.background = new THREE.Color('#d8d9c7');
   const buffetView = new THREE.Group();
@@ -680,7 +734,7 @@ async function start() {
   bindRotation(rotateLeft, 1);
   bindRotation(rotateRight, -1);
   window.addEventListener('keydown', (event) => {
-    if (atTitle || settled || !riceOverlay.hidden || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (capturePreview.open || atTitle || settled || !riceOverlay.hidden || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
     if (event.code === 'Space') {
       if (event.target === weigh || extras.contains(event.target)) return;
       if (reviewing) { event.preventDefault(); resume.click(); return; }
