@@ -90,6 +90,15 @@ async function start() {
               row.style.overflow = 'visible';
             }
           }
+          for (const progress of document.querySelectorAll('#food-groups progress')) {
+            const bar = document.createElement('div');
+            bar.style.cssText = 'display:block;width:100%;height:10px;margin-top:4px;background:#e8e8e8;border:1px solid #aaa;border-radius:6px;overflow:hidden;box-sizing:border-box';
+            const fill = document.createElement('div');
+            const fraction = Math.max(0, Math.min(1, progress.value / progress.max));
+            fill.style.cssText = 'height:100%;background:#287554;width:' + (fraction * 100) + '%';
+            bar.append(fill);
+            progress.replaceWith(bar);
+          }
           const canvas = document.querySelector('#view > canvas');
           if (canvas) {
             const replacement = document.createElement('img');
