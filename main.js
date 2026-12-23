@@ -919,7 +919,7 @@ async function start() {
     if (settled && !portraitResult) {
       pourCamera.updateMatrixWorld();
       const bounds = new THREE.Box3().setFromObject(trayBase);
-      const bottom = bounds.min.clone().project(pourCamera).y;
+      const bottom = new THREE.Vector3(bounds.min.x, bounds.min.y, bounds.max.z).project(pourCamera).y;
       const row = document.querySelector('.result-actions').getBoundingClientRect();
       const screen = view.getBoundingClientRect();
       const lowerLimit = 1 - 2 * (row.top - screen.top - 14) / screen.height;
