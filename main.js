@@ -859,6 +859,8 @@ async function start() {
   camera.updateMatrixWorld();
 
   function positionTrays() {
+    const plateTop = (1 - (buffetBounds.max.y - buffetCenter.y) / camera.top) * view.clientHeight / 2;
+    chooseTrayHint.style.top = Math.max(64, plateTop - 16) + 'px';
     trayViews.forEach(({ button, plate, whole, cut }, index) => {
       const tray = game.trays[index];
       plate.visible = !tray.offstage;
