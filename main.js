@@ -929,14 +929,15 @@ async function start() {
   function framePaper(aspect) {
     const portraitResult = settled && aspect < 1;
 
-    const rise = framingHeight * 0.45;
     const landscapePhone = matchMedia("(pointer: coarse) and (orientation: landscape)").matches;
+    const rise = framingHeight * (landscapePhone && !settled ? 0.20 : 0.45);
     let halfHeight = settled
       ? (portraitResult
         ? Math.max(2.65, 3.35 / aspect, framingHeight * 0.30 + 1.7)
         : Math.max(2.4, 3.35 / 0.46 / aspect, framingHeight * 0.25 + 1.5))
       : Math.max(2.15, 3.05 / aspect, framingHeight * 0.54 + 1.7);
-    if (landscapePhone) halfHeight *= 1.08;
+    if (landscapePhone && !settled) halfHeight = Math.max(1.9, 4.1 / aspect, framingHeight * 0.25 + 1.45);
+    else if (landscapePhone) halfHeight *= 1.08;
     Object.assign(pourCamera, { left: -halfHeight * aspect, right: halfHeight * aspect, top: halfHeight, bottom: -halfHeight });
     pourCamera.position.set(meal.position.x, 23 + rise, meal.position.z + 14);
     pourCamera.lookAt(meal.position.x, rise, meal.position.z);
