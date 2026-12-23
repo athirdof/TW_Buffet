@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>自助餐</title>
-  <link rel="stylesheet" href="./style.css?v=tray-hint-above-1">
+  <link rel="stylesheet" href="./style.css?v=title-credit-1">
   <script type="importmap">
     {"imports":{"three":"./node_modules/three/build/three.module.js",
       "three/addons/":"./node_modules/three/examples/jsm/",
@@ -16,7 +16,12 @@
 
 
     <div id="view" class="title-mode" aria-label="自助餐 3D 場景"><div id="title-screen"><h2>台式自助餐<span>模擬器</span></h2><div class="title-actions"><button id="start-game" class="action" type="button" disabled>開始夾菜</button>
-        <button id="open-guide" type="button">操作指南</button></div>
+        <button id="open-guide" type="button">操作指南</button>
+    <footer class="author-credit">
+      <span>製作: JUO / 協作: Codex /</span>
+      <a href="https://github.com/athirdof" target="_blank" rel="noopener noreferrer" aria-label="JUO 的 Github頁面（另開分頁）">Github頁面</a>
+    </footer>
+</div>
 
       </div><div id="tray-labels" role="group" aria-label="選擇菜盤"></div>
       <div id="rice-overlay" hidden>  <div hidden role="dialog" aria-modal="true" id="rice-dialog" aria-labelledby="rice-title">
@@ -81,10 +86,7 @@
     <section class="controls" aria-label="操作">
       <div class="status"><span id="status" role="status">載入模型中…</span></div>
     </section>
-    <footer class="author-credit">
-      <span>製作: JUO / 協作: Codex /</span>
-      <a href="https://github.com/athirdof" target="_blank" rel="noopener noreferrer" aria-label="JUO 的 Github頁面（另開分頁）">Github頁面</a>
-    </footer>
+
   </main>
 
   <dialog id="capture-preview" aria-label="遊玩截圖">
@@ -93,6 +95,6 @@
     <button id="save-capture" type="button">儲存／分享</button>
     <button id="close-capture" type="button">關閉</button>
   </dialog>
-  <script type="module" src="./main.js?v=tray-hint-above-1"></script>
+  <script type="module" src="./main.js?v=title-credit-1"></script>
 </body>
 </html>
