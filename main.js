@@ -654,18 +654,18 @@ async function start() {
 
     const { dishes, totalGrams, sideGrams, mainCount, secondMainCount, vegetableGrams, proteinFoodGrams, starchGrams } = game.checkout();
     showBalance(vegetableGrams, proteinFoodGrams);
-    const sidePrice = Math.round(sideGrams * pricePer100Grams + 1e-9) / 100;
+    const sidePrice = Math.round(sideGrams * pricePer100Grams / 100 + 1e-9);
     const mainPrice = mainCount * pricePerMain;
     const secondMainPrice = secondMainCount * pricePerSecondMain;
     weight.hidden = false;
-    weight.textContent = '菜總重量 ' + totalGrams.toFixed(1) + ' 克　配菜 NT$' + sidePrice.toFixed(2) +
-      '　主菜 ' + mainCount + ' 份 NT$' + mainPrice.toFixed(2) +
-      '　第 2 主菜 ' + secondMainCount + ' 份 NT$' + secondMainPrice.toFixed(2) +
-      '　' + option.name + ' NT$' + option.price.toFixed(2) +
+    weight.textContent = '菜總重量 ' + totalGrams.toFixed(1) + ' 克　配菜 NT$' + sidePrice.toFixed(0) +
+      '　主菜 ' + mainCount + ' 份 NT$' + mainPrice.toFixed(0) +
+      '　第 2 主菜 ' + secondMainCount + ' 份 NT$' + secondMainPrice.toFixed(0) +
+      '　' + option.name + ' NT$' + option.price.toFixed(0) +
       (wantsSoup ? '　附湯 免費' : '') +
-      '　總價 NT$' + (sidePrice + mainPrice + secondMainPrice + option.price).toFixed(2);
+      '　總價 NT$' + (sidePrice + mainPrice + secondMainPrice + option.price).toFixed(0);
     const totalPrice = sidePrice + mainPrice + secondMainPrice + option.price;
-    document.querySelector('#total-price').textContent = '總價 NT$' + totalPrice.toFixed(2);
+    document.querySelector('#total-price').textContent = '總價 NT$' + totalPrice.toFixed(0);
     weight.replaceChildren(...weight.textContent.split('　').filter(text => text && !text.startsWith('總價')).map(text => {
       const row = document.createElement('p');
       row.textContent = text;
