@@ -63,6 +63,7 @@ async function start() {
   captureButton.addEventListener('click', async () => {
     captureButton.disabled = true;
     try {
+      await document.fonts.ready;
       const module = await import('./node_modules/html2canvas/dist/html2canvas.esm.js');
       renderer.setViewport(0, 0, view.clientWidth, view.clientHeight);
     renderer.render(scene, activeCamera());
@@ -74,6 +75,21 @@ async function start() {
         scale: Math.min(devicePixelRatio, 2), backgroundColor: '#e1c98f', logging: false,
         ignoreElements: element => element.id === 'capture',
         onclone: document => {
+          const analysis = document.querySelector('#balance');
+          if (analysis) {
+            analysis.style.overflow = 'visible';
+            analysis.style.maxHeight = 'none';
+            analysis.style.flexShrink = '0';
+          }
+          const groups = document.querySelector('#food-groups');
+          if (groups) {
+            groups.style.display = 'block';
+            for (const row of groups.children) {
+              row.style.marginBottom = '12px';
+              row.style.paddingBottom = '3px';
+              row.style.overflow = 'visible';
+            }
+          }
           const canvas = document.querySelector('#view > canvas');
           if (canvas) {
             const replacement = document.createElement('img');

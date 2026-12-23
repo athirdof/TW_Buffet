@@ -555,3 +555,7 @@ button.tray-label { background: transparent; border: 0; box-shadow: none; }
   }
   #weigh[hidden] { display: none; }
 }
+
+#food-groups > div { line-height: 1.6; padding-top: 2px; }
+#food-groups progress { margin-top: 4px; height: 10px; flex-shrink: 0; }
+#results #balance h2 { line-height: 1.5; flex-shrink: 0; }
