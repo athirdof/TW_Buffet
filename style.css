@@ -559,3 +559,14 @@ button.tray-label { background: transparent; border: 0; box-shadow: none; }
 #food-groups > div { line-height: 1.6; padding-top: 2px; }
 #food-groups progress { margin-top: 4px; height: 10px; flex-shrink: 0; }
 #results #balance h2 { line-height: 1.5; flex-shrink: 0; }
+
+@media (pointer: coarse) and (orientation: landscape) {
+  #results #balance {
+    justify-content: flex-start;
+    overflow: auto;
+    padding-top: 6px;
+  }
+  #results #balance h2 { margin: 0 0 10px; line-height: 1.4; flex-shrink: 0; }
+  #results #food-groups { flex-shrink: 0; gap: 12px; font-size: 14px; }
+  #results #food-groups > div { line-height: 1.45; padding: 0 0 3px; }
+}
