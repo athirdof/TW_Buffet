@@ -16,6 +16,11 @@ selectTraySound.preload = 'auto';
 selectTraySound.src = new URL('./Audio/game/select-tray.wav', import.meta.url).href;
 
 
+const aimSound = new Audio();
+aimSound.volume = 0.45;
+aimSound.preload = 'auto';
+aimSound.src = new URL('./Audio/game/aim-pop.wav', import.meta.url).href;
+
 // A gain node also controls loudness on mobile browsers that ignore audio.volume.
 let audioContext;
 try {
@@ -37,6 +42,11 @@ try {
     selectGain.gain.value = 0.45;
     selectSource.connect(selectGain).connect(audioContext.destination);
     selectTraySound.volume = 1;
+    const aimSource = audioContext.createMediaElementSource(aimSound);
+    const aimGain = audioContext.createGain();
+    aimGain.gain.value = 0.45;
+    aimSource.connect(aimGain).connect(audioContext.destination);
+    aimSound.volume = 1;
   }
 } catch {
   // Retain the media element's low-volume fallback if Web Audio is unavailable.
@@ -57,6 +67,13 @@ export function playSelectTraySound() {
 }
 
 
+export function playAimSound() {
+  if (document.hidden) return;
+  if (audioContext?.state === 'suspended') audioContext.resume().catch(() => {});
+  aimSound.currentTime = 0;
+  aimSound.play().catch(() => {});
+}
+
 function playMusic() {
   if (document.hidden) return;
   if (audioContext?.state === 'suspended') audioContext.resume().catch(() => {});
@@ -73,6 +90,7 @@ document.addEventListener('visibilitychange', () => {
     music.pause();
     checkoutSound.pause();
     selectTraySound.pause();
+    aimSound.pause();
   }
   else playMusic();
 });
@@ -80,6 +98,7 @@ window.addEventListener('pagehide', () => {
   music.pause();
   checkoutSound.pause();
   selectTraySound.pause();
+  aimSound.pause();
 });
 window.addEventListener('pageshow', playMusic);
 playMusic();

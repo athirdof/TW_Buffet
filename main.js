@@ -4,7 +4,7 @@ import RAPIER from '@dimforge/rapier3d-compat';
 import { scale, dishYaw, ingredients, paperDish, trayToWorld } from './buffet-layout.js';
 import { createBuffet, step } from './simulation.js';
 import { createSauceView } from './sauce-view.js';
-import { playCheckoutSound, playSelectTraySound } from './music.js';
+import { playCheckoutSound, playSelectTraySound, playAimSound } from './music.js';
 
 const view = document.querySelector('#view');
 const labels = document.querySelector('#tray-labels');
@@ -546,8 +546,10 @@ async function start() {
     if (settled || game.phase !== 'scoop' || game.moving) return;
     chooseTrayHint.hidden = true;
     clearTimeout(hintTimer);
+    const placingAim = focusedTray === game.trays[index] && Number.isFinite(x) && Number.isFinite(z);
     game.select(index, x, z);
-    playSelectTraySound();
+    if (placingAim) playAimSound();
+    else playSelectTraySound();
     focusedTray = game.trays[index];
     frameTray(view.clientWidth / view.clientHeight);
     updateDropAim();
@@ -846,6 +848,7 @@ async function start() {
     }
     if (game.phase === 'pour') {
       if (game.aimAtPaper(raycaster.ray)) {
+        playAimSound();
         updateDropAim();
         status.textContent = '已指定落點。可轉方向，或按空白鍵倒下。';
       }
