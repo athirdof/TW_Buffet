@@ -36,6 +36,11 @@ pourSound.volume = 0.45;
 pourSound.preload = 'auto';
 pourSound.src = new URL('./Audio/game/pour-spring.wav', import.meta.url).href;
 
+const traySlideSound = new Audio();
+traySlideSound.volume = 0.45;
+traySlideSound.preload = 'auto';
+traySlideSound.src = new URL('./Audio/game/tray-slide-spring.wav', import.meta.url).href;
+
 // A gain node also controls loudness on mobile browsers that ignore audio.volume.
 let audioContext;
 try {
@@ -77,6 +82,11 @@ try {
     pourGain.gain.value = 0.45;
     pourSource.connect(pourGain).connect(audioContext.destination);
     pourSound.volume = 1;
+    const slideSource = audioContext.createMediaElementSource(traySlideSound);
+    const slideGain = audioContext.createGain();
+    slideGain.gain.value = 0.45;
+    slideSource.connect(slideGain).connect(audioContext.destination);
+    traySlideSound.volume = 1;
   }
 } catch {
   // Retain the media element's low-volume fallback if Web Audio is unavailable.
@@ -118,6 +128,13 @@ export function playPourSound() {
   pourSound.play().catch(() => {});
 }
 
+export function playTraySlideSound() {
+  if (document.hidden) return;
+  if (audioContext?.state === 'suspended') audioContext.resume().catch(() => {});
+  traySlideSound.currentTime = 0;
+  traySlideSound.play().catch(() => {});
+}
+
 function playMusic() {
   if (document.hidden) return;
   if (audioContext?.state === 'suspended') audioContext.resume().catch(() => {});
@@ -149,6 +166,7 @@ document.addEventListener('visibilitychange', () => {
     buttonSound.pause();
     scoopSound.pause();
     pourSound.pause();
+    traySlideSound.pause();
   }
   else playMusic();
 });
@@ -160,6 +178,7 @@ window.addEventListener('pagehide', () => {
   buttonSound.pause();
   scoopSound.pause();
   pourSound.pause();
+  traySlideSound.pause();
 });
 window.addEventListener('pageshow', playMusic);
 playMusic();
