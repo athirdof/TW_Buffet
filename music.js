@@ -6,7 +6,7 @@ music.preload = 'auto';
 music.src = new URL('./Audio/game/bon-appetit.mp3', import.meta.url).href;
 
 const checkoutSound = new Audio();
-checkoutSound.volume = 0.45;
+checkoutSound.volume = 0.675;
 checkoutSound.preload = 'auto';
 checkoutSound.src = new URL('./Audio/game/checkout-kaching.mp3', import.meta.url).href;
 
@@ -65,7 +65,7 @@ try {
     music.volume = 1;
     const checkoutSource = audioContext.createMediaElementSource(checkoutSound);
     const checkoutGain = audioContext.createGain();
-    checkoutGain.gain.value = 0.45;
+    checkoutGain.gain.value = 0.675;
     checkoutSource.connect(checkoutGain).connect(audioContext.destination);
     checkoutSound.volume = 1;
     const selectSource = audioContext.createMediaElementSource(selectTraySound);
