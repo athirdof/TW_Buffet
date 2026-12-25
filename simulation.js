@@ -117,6 +117,8 @@ export function createBuffet(assets, layouts = {}) {
   let scoopEmpty = false;
   let stackHeight = 0;
   let releaseDelay = 0;
+  let pourReleased = false;
+  let pourReleaseCount = 0;
   let servingId = 0;
   const fadeDuration = 0.25;
   let fadeElapsed = 0;
@@ -643,6 +645,7 @@ export function createBuffet(assets, layouts = {}) {
     } else {
       servingSpot = manualPlacement ? measureServingSpot(manualPlacement.x, manualPlacement.z) : chooseServingSpot();
       releaseDelay = 0;
+      pourReleased = false;
       servingId++;
       fadeElapsed = 0;
     }
@@ -1020,6 +1023,11 @@ export function createBuffet(assets, layouts = {}) {
         tray.egg.sweep(local.x, current.y, local.z, current.angle, true, scoopAngle());
       }
       if (task === 'release' && current.angle <= releaseAngle) {
+        // Notify the view once, exactly when food first starts leaving the spoon.
+        if (!pourReleased && (carried || heldPortions.length || sauceInSpoon > 0)) {
+          pourReleased = true;
+          pourReleaseCount++;
+        }
         releaseDelay = Math.max(0, releaseDelay - step);
         if (carried) {
           releaseEgg();
@@ -1126,6 +1134,7 @@ export function createBuffet(assets, layouts = {}) {
     get selected() { return selected; },
     get phase() { return phase; },
     get moving() { return motion.length > 0; },
+    get pourReleaseCount() { return pourReleaseCount; },
     get spoonOpacity() {
       if (!motion.length) return phase === 'pour' ? 1 : 0;
       if (phase === 'scoop') return 1;

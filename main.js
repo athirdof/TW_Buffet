@@ -4,7 +4,7 @@ import RAPIER from '@dimforge/rapier3d-compat';
 import { scale, dishYaw, ingredients, paperDish, trayToWorld } from './buffet-layout.js';
 import { createBuffet, step } from './simulation.js';
 import { createSauceView } from './sauce-view.js';
-import { playCheckoutSound, playSelectTraySound, playAimSound, playScoopSound } from './music.js';
+import { playCheckoutSound, playSelectTraySound, playAimSound, playScoopSound, playPourSound } from './music.js';
 
 const view = document.querySelector('#view');
 const labels = document.querySelector('#tray-labels');
@@ -1002,7 +1002,9 @@ async function start() {
     previousTime = time;
     while (pending >= step) {
       const phaseBeforeTick = game.phase;
+      const releaseBeforeTick = game.pourReleaseCount;
       game.tick();
+      if (game.pourReleaseCount !== releaseBeforeTick) playPourSound();
       if (phaseBeforeTick === 'pour' && game.phase === 'scoop') reviewing = true;
       pending -= step;
     }
