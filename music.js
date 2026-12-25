@@ -5,6 +5,11 @@ music.loop = true;
 music.preload = 'auto';
 music.src = new URL('./Audio/game/bon-appetit.mp3', import.meta.url).href;
 
+const checkoutSound = new Audio();
+checkoutSound.volume = 0.45;
+checkoutSound.preload = 'auto';
+checkoutSound.src = new URL('./Audio/game/checkout-kaching.mp3', import.meta.url).href;
+
 // A gain node also controls loudness on mobile browsers that ignore audio.volume.
 let audioContext;
 try {
@@ -16,9 +21,21 @@ try {
     gain.gain.value = 0.18;
     source.connect(gain).connect(audioContext.destination);
     music.volume = 1;
+    const checkoutSource = audioContext.createMediaElementSource(checkoutSound);
+    const checkoutGain = audioContext.createGain();
+    checkoutGain.gain.value = 0.45;
+    checkoutSource.connect(checkoutGain).connect(audioContext.destination);
+    checkoutSound.volume = 1;
   }
 } catch {
   // Retain the media element's low-volume fallback if Web Audio is unavailable.
+}
+
+export function playCheckoutSound() {
+  if (document.hidden) return;
+  if (audioContext?.state === 'suspended') audioContext.resume().catch(() => {});
+  checkoutSound.currentTime = 0;
+  checkoutSound.play().catch(() => {});
 }
 
 function playMusic() {
@@ -33,9 +50,15 @@ function playMusic() {
 document.addEventListener('pointerdown', playMusic, { passive: true });
 document.addEventListener('keydown', playMusic);
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) music.pause();
+  if (document.hidden) {
+    music.pause();
+    checkoutSound.pause();
+  }
   else playMusic();
 });
-window.addEventListener('pagehide', () => music.pause());
+window.addEventListener('pagehide', () => {
+  music.pause();
+  checkoutSound.pause();
+});
 window.addEventListener('pageshow', playMusic);
 playMusic();

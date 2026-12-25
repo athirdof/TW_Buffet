@@ -4,6 +4,7 @@ import RAPIER from '@dimforge/rapier3d-compat';
 import { scale, dishYaw, ingredients, paperDish, trayToWorld } from './buffet-layout.js';
 import { createBuffet, step } from './simulation.js';
 import { createSauceView } from './sauce-view.js';
+import { playCheckoutSound } from './music.js';
 
 const view = document.querySelector('#view');
 const labels = document.querySelector('#tray-labels');
@@ -676,7 +677,7 @@ async function start() {
   }
 
   function finishRound(option) {
-
+    if (settled) return;
     const { dishes, totalGrams, sideGrams, mainCount, secondMainCount, vegetableGrams, proteinFoodGrams, starchGrams } = game.checkout();
     showBalance(vegetableGrams, proteinFoodGrams);
     const sidePrice = Math.round(sideGrams * pricePer100Grams / 100 + 1e-9);
@@ -701,6 +702,7 @@ async function start() {
     controls.hidden = true;
     nextRound.hidden = false;
     settled = true;
+    playCheckoutSound();
     framePaper(view.clientWidth / view.clientHeight);
     extras.hidden = true;
     updateExtras();
