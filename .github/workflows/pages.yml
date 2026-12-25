@@ -26,7 +26,7 @@ jobs:
       - name: Prepare website
         run: |
           mkdir -p site/node_modules/three site/node_modules/@dimforge/rapier3d-compat
-          cp index.html style.css main.js music.js simulation.js buffet-layout.js egg.js sauce-view.js pile-layouts.js site/
+          cp index.html style.css main.js music.js focus-view.js simulation.js buffet-layout.js egg.js sauce-view.js pile-layouts.js site/
           mkdir -p site/Audio
           cp -r Audio/game site/Audio/
           cp -r Models site/

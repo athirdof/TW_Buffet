@@ -4,6 +4,7 @@ import RAPIER from '@dimforge/rapier3d-compat';
 import { scale, dishYaw, ingredients, paperDish, trayToWorld } from './buffet-layout.js';
 import { createBuffet, step } from './simulation.js';
 import { createSauceView } from './sauce-view.js';
+import { createFocusView } from './focus-view.js';
 import { playCheckoutSound, playSelectTraySound, playAimSound, playScoopSound, playPourSound, playTraySlideSound, playRotationSound } from './music.js?v=checkout-click-audio-1';
 
 const view = document.querySelector('#view');
@@ -151,6 +152,7 @@ async function start() {
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.shadowMap.autoUpdate = false;
   view.prepend(renderer.domElement);
+  const focusView = createFocusView(renderer);
 
   const camera = new THREE.OrthographicCamera(-10, 10, 5, -5, 0.1, 75);
   camera.position.set(0, 23, 13.88);
@@ -1023,7 +1025,7 @@ async function start() {
     if (viewChanged) transition.remove();
     if (pouring && !reviewing && !settled && wasPouring === false && !reducedMotion.matches && snapshot) {
       // Redraw the last scoop pose before replacing the visible meshes.
-      renderer.render(scene, trayCamera);
+      focusView.render(scene, trayCamera, focusedTray ? trayViews[game.selected].plate : null, spoon, dropAim);
       transition.width = canvas.width;
       transition.height = canvas.height;
       snapshot.drawImage(canvas, 0, 0);
@@ -1104,7 +1106,8 @@ async function start() {
     }
     updateControls();
     if (paperView.visible && soup.visible) updateSteam(time / 1000);
-    renderer.render(scene, activeCamera());
+    focusView.render(scene, activeCamera(),
+      !pouring && focusedTray && !atTitle ? trayViews[game.selected].plate : null, spoon, dropAim);
   });
 }
 
