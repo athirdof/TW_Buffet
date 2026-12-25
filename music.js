@@ -26,6 +26,11 @@ buttonSound.volume = 0.45;
 buttonSound.preload = 'auto';
 buttonSound.src = new URL('./Audio/game/button-stomp.wav', import.meta.url).href;
 
+const scoopSound = new Audio();
+scoopSound.volume = 0.45;
+scoopSound.preload = 'auto';
+scoopSound.src = new URL('./Audio/game/scoop-spring.wav', import.meta.url).href;
+
 // A gain node also controls loudness on mobile browsers that ignore audio.volume.
 let audioContext;
 try {
@@ -57,6 +62,11 @@ try {
     buttonGain.gain.value = 0.45;
     buttonSource.connect(buttonGain).connect(audioContext.destination);
     buttonSound.volume = 1;
+    const scoopSource = audioContext.createMediaElementSource(scoopSound);
+    const scoopGain = audioContext.createGain();
+    scoopGain.gain.value = 0.45;
+    scoopSource.connect(scoopGain).connect(audioContext.destination);
+    scoopSound.volume = 1;
   }
 } catch {
   // Retain the media element's low-volume fallback if Web Audio is unavailable.
@@ -82,6 +92,13 @@ export function playAimSound() {
   if (audioContext?.state === 'suspended') audioContext.resume().catch(() => {});
   aimSound.currentTime = 0;
   aimSound.play().catch(() => {});
+}
+
+export function playScoopSound() {
+  if (document.hidden) return;
+  if (audioContext?.state === 'suspended') audioContext.resume().catch(() => {});
+  scoopSound.currentTime = 0;
+  scoopSound.play().catch(() => {});
 }
 
 function playMusic() {
@@ -113,6 +130,7 @@ document.addEventListener('visibilitychange', () => {
     selectTraySound.pause();
     aimSound.pause();
     buttonSound.pause();
+    scoopSound.pause();
   }
   else playMusic();
 });
@@ -122,6 +140,7 @@ window.addEventListener('pagehide', () => {
   selectTraySound.pause();
   aimSound.pause();
   buttonSound.pause();
+  scoopSound.pause();
 });
 window.addEventListener('pageshow', playMusic);
 playMusic();

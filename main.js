@@ -4,7 +4,7 @@ import RAPIER from '@dimforge/rapier3d-compat';
 import { scale, dishYaw, ingredients, paperDish, trayToWorld } from './buffet-layout.js';
 import { createBuffet, step } from './simulation.js';
 import { createSauceView } from './sauce-view.js';
-import { playCheckoutSound, playSelectTraySound, playAimSound } from './music.js';
+import { playCheckoutSound, playSelectTraySound, playAimSound, playScoopSound } from './music.js';
 
 const view = document.querySelector('#view');
 const labels = document.querySelector('#tray-labels');
@@ -568,7 +568,12 @@ async function start() {
     updateControls();
   });
   for (const id of ['scoop', 'pour']) {
-    actions[id].addEventListener('click', () => { game.action(); updateControls(); });
+    actions[id].addEventListener('click', () => {
+      const startingScoop = game.phase === 'scoop' && !game.moving;
+      game.action();
+      if (startingScoop && game.moving) playScoopSound();
+      updateControls();
+    });
   }
   function updateExtras() {
     for (const bowl of rice.children) bowl.visible = bowl.name === chosenRice.model;
