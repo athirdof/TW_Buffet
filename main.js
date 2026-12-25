@@ -4,7 +4,7 @@ import RAPIER from '@dimforge/rapier3d-compat';
 import { scale, dishYaw, ingredients, paperDish, trayToWorld } from './buffet-layout.js';
 import { createBuffet, step } from './simulation.js';
 import { createSauceView } from './sauce-view.js';
-import { playCheckoutSound, playSelectTraySound, playAimSound, playScoopSound, playPourSound, playTraySlideSound } from './music.js';
+import { playCheckoutSound, playSelectTraySound, playAimSound, playScoopSound, playPourSound, playTraySlideSound } from './music.js?v=tray-motion-audio-2';
 
 const view = document.querySelector('#view');
 const labels = document.querySelector('#tray-labels');
@@ -826,17 +826,17 @@ async function start() {
     const horizontal = Math.abs(dx) >= Math.abs(dy);
     const axis = horizontal ? 'x' : 'z';
     const direction = Math.sign(horizontal ? dx : dy);
-    moveToNeighbor(axis, direction, true);
+    moveToNeighbor(axis, direction);
   });
 
-  function moveToNeighbor(axis, direction, fromDrag = false) {
+  function moveToNeighbor(axis, direction) {
     if (!focusedTray || game.moving || showPaper()) return;
     const target = adjacentTray(axis, direction);
     if (target < 0) return;
     const from = trayCamera.position.clone();
     selectTray(target, undefined, undefined, false);
     slide = { from, to: trayCamera.position.clone(), start: performance.now(), tray: focusedTray };
-    if (fromDrag) playTraySlideSound();
+    playTraySlideSound();
   }
 
   function aimAtPoint(event, preview = false) {

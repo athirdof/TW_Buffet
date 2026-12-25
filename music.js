@@ -43,6 +43,9 @@ traySlideSound.src = new URL('./Audio/game/tray-slide-spring.wav', import.meta.u
 
 // A gain node also controls loudness on mobile browsers that ignore audio.volume.
 let audioContext;
+let traySlideBuffer;
+let traySlideGain;
+let activeTraySlide;
 try {
   const AudioContext = window.AudioContext || window.webkitAudioContext;
   if (AudioContext) {
@@ -82,11 +85,18 @@ try {
     pourGain.gain.value = 0.45;
     pourSource.connect(pourGain).connect(audioContext.destination);
     pourSound.volume = 1;
-    const slideSource = audioContext.createMediaElementSource(traySlideSound);
-    const slideGain = audioContext.createGain();
-    slideGain.gain.value = 0.45;
-    slideSource.connect(slideGain).connect(audioContext.destination);
-    traySlideSound.volume = 1;
+    // A decoded buffer uses the already-unlocked context on mobile, even after a swipe.
+    traySlideGain = audioContext.createGain();
+    traySlideGain.gain.value = 0.45;
+    traySlideGain.connect(audioContext.destination);
+    fetch(traySlideSound.src)
+      .then(response => {
+        if (!response.ok) throw new Error('Tray sound download failed');
+        return response.arrayBuffer();
+      })
+      .then(bytes => audioContext.decodeAudioData(bytes))
+      .then(buffer => { traySlideBuffer = buffer; })
+      .catch(() => {});
   }
 } catch {
   // Retain the media element's low-volume fallback if Web Audio is unavailable.
@@ -131,8 +141,21 @@ export function playPourSound() {
 export function playTraySlideSound() {
   if (document.hidden) return;
   if (audioContext?.state === 'suspended') audioContext.resume().catch(() => {});
-  traySlideSound.currentTime = 0;
-  traySlideSound.play().catch(() => {});
+  if (traySlideBuffer && traySlideGain && audioContext.state === 'running') {
+    activeTraySlide?.stop();
+    const source = audioContext.createBufferSource();
+    source.buffer = traySlideBuffer;
+    source.connect(traySlideGain);
+    activeTraySlide = source;
+    source.onended = () => {
+      source.disconnect();
+      if (activeTraySlide === source) activeTraySlide = null;
+    };
+    source.start();
+  } else {
+    traySlideSound.currentTime = 0;
+    traySlideSound.play().catch(() => {});
+  }
 }
 
 function playMusic() {
@@ -167,6 +190,7 @@ document.addEventListener('visibilitychange', () => {
     scoopSound.pause();
     pourSound.pause();
     traySlideSound.pause();
+    activeTraySlide?.stop();
   }
   else playMusic();
 });
@@ -179,6 +203,7 @@ window.addEventListener('pagehide', () => {
   scoopSound.pause();
   pourSound.pause();
   traySlideSound.pause();
+  activeTraySlide?.stop();
 });
 window.addEventListener('pageshow', playMusic);
 playMusic();
