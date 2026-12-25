@@ -542,14 +542,16 @@ async function start() {
     status.textContent = (game.moving ? running : waiting)[game.phase];
   }
 
-  function selectTray(index, x, z) {
+  function selectTray(index, x, z, playSound = true) {
     if (settled || game.phase !== 'scoop' || game.moving) return;
     chooseTrayHint.hidden = true;
     clearTimeout(hintTimer);
     const placingAim = focusedTray === game.trays[index] && Number.isFinite(x) && Number.isFinite(z);
     game.select(index, x, z);
-    if (placingAim) playAimSound();
-    else playSelectTraySound();
+    if (playSound) {
+      if (placingAim) playAimSound();
+      else playSelectTraySound();
+    }
     focusedTray = game.trays[index];
     frameTray(view.clientWidth / view.clientHeight);
     updateDropAim();
@@ -829,7 +831,7 @@ async function start() {
     const target = adjacentTray(axis, direction);
     if (target < 0) return;
     const from = trayCamera.position.clone();
-    selectTray(target);
+    selectTray(target, undefined, undefined, false);
     slide = { from, to: trayCamera.position.clone(), start: performance.now(), tray: focusedTray };
   }
 
