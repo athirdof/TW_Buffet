@@ -569,9 +569,7 @@ async function start() {
   });
   for (const id of ['scoop', 'pour']) {
     actions[id].addEventListener('click', () => {
-      const startingScoop = game.phase === 'scoop' && !game.moving;
       game.action();
-      if (startingScoop && game.moving) playScoopSound();
       updateControls();
     });
   }
@@ -1003,7 +1001,9 @@ async function start() {
     while (pending >= step) {
       const phaseBeforeTick = game.phase;
       const releaseBeforeTick = game.pourReleaseCount;
+      const contactBeforeTick = game.scoopContactCount;
       game.tick();
+      if (game.scoopContactCount !== contactBeforeTick) playScoopSound();
       if (game.pourReleaseCount !== releaseBeforeTick) playPourSound();
       if (phaseBeforeTick === 'pour' && game.phase === 'scoop') reviewing = true;
       pending -= step;

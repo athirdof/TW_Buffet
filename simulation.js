@@ -119,6 +119,9 @@ export function createBuffet(assets, layouts = {}) {
   let releaseDelay = 0;
   let pourReleased = false;
   let pourReleaseCount = 0;
+  let scoopContacted = false;
+  let scoopContactCount = 0;
+  const scoopFoodHandles = new Set();
   let servingId = 0;
   const fadeDuration = 0.25;
   let fadeElapsed = 0;
@@ -633,6 +636,11 @@ export function createBuffet(assets, layouts = {}) {
     if (motion.length) return;
     const tray = trays[selected];
     if (phase === 'scoop') {
+      scoopContacted = false;
+      scoopFoodHandles.clear();
+      for (const portion of tray.portions) {
+        if (!portion.served && !portion.held) scoopFoodHandles.add(portion.collider.handle);
+      }
       scoopCells.fill(0);
       ingredientsWithoutSpace.clear();
       if (tray.empty) return;
@@ -724,7 +732,14 @@ export function createBuffet(assets, layouts = {}) {
   const inverse = new THREE.Quaternion();
   const foodPosition = new THREE.Vector3();
 
+  function notifyScoopContact() {
+    if (scoopContacted || phase !== 'scoop' || !motion.length) return;
+    scoopContacted = true;
+    scoopContactCount++;
+  }
+
   function carryPortion(portion, start, offset, packedYaw = null) {
+    notifyScoopContact();
     portion.held = true;
     // Suppress contacts while carried without removing the collider's mass.
     portion.collider.setCollisionGroups(0);
@@ -1020,7 +1035,7 @@ export function createBuffet(assets, layouts = {}) {
       if (task === 'sweep') gatherPortions(tray, t);
       if (task === 'cut') {
         const local = worldToTray(tray, current.x, current.z);
-        tray.egg.sweep(local.x, current.y, local.z, current.angle, true, scoopAngle());
+        if (tray.egg.sweep(local.x, current.y, local.z, current.angle, true, scoopAngle())) notifyScoopContact();
       }
       if (task === 'release' && current.angle <= releaseAngle) {
         // Notify the view once, exactly when food first starts leaving the spoon.
@@ -1048,6 +1063,7 @@ export function createBuffet(assets, layouts = {}) {
         if (task === 'collectPhysicalScoop') collectPhysicalScoop(tray);
         if (task === 'sweep' && tray.mainTier) tray.scoopSettleChecks = 2;
         if ((task === 'sweep' || task === 'collectPhysicalScoop') && tray.sauceGrams > 0) {
+          notifyScoopContact();
           sauceInSpoon = Math.min(tray.sauceGrams, tray.sauce.perScoop);
           tray.sauceGrams -= sauceInSpoon;
         }
@@ -1084,6 +1100,21 @@ export function createBuffet(assets, layouts = {}) {
     if (carried) locateCarried(carried);
     moveHeldPortions();
     world.step();
+    // Physical scooping starts sounding at first food contact, not at later pickup.
+    if (phase === 'scoop' && motion.length && !scoopContacted && trays[selected].physicalScoop) {
+      const colliders = trays[selected].simplifiedSpoon ? [spoonBowl] : spoonShell;
+      for (const collider of colliders) {
+        if (scoopContacted) break;
+        world.contactPairsWith(collider, other => {
+          if (scoopContacted || !scoopFoodHandles.has(other.handle)) return;
+          world.contactPair(collider, other, manifold => {
+            for (let i = 0; i < manifold.numContacts(); i++) {
+              if (manifold.contactDist(i) <= 0.01) { notifyScoopContact(); break; }
+            }
+          });
+        });
+      }
+    }
     returnEscapedFood();
     if (settling.length) stabilizeStack();
     if (++idleCheck >= 30) {
@@ -1135,6 +1166,7 @@ export function createBuffet(assets, layouts = {}) {
     get phase() { return phase; },
     get moving() { return motion.length > 0; },
     get pourReleaseCount() { return pourReleaseCount; },
+    get scoopContactCount() { return scoopContactCount; },
     get spoonOpacity() {
       if (!motion.length) return phase === 'pour' ? 1 : 0;
       if (phase === 'scoop') return 1;
