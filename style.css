@@ -533,14 +533,16 @@ button.tray-label { background: transparent; border: 0; box-shadow: none; }
 #choose-tray-hint { transform: translate(-50%, -100%); font-size: clamp(18px, 2.5vw, 26px); padding: 10px 18px; }
 
 #title-screen .author-credit {
-  display: flex; flex-wrap: wrap; justify-content: center; gap: 4px;
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
   width: max-content; max-width: 92vw;
   margin: 2px 0 0; padding: 0;
   font-size: 12px; line-height: 1.5; color: #24382c;
 }
-#title-screen:not([hidden]) { padding-bottom: 170px; }
+#title-screen .credit-line { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+#title-screen .credit-line > span { white-space: nowrap; }
+#title-screen:not([hidden]) { padding-bottom: 200px; }
 @media (pointer: coarse) and (orientation: landscape) {
-  #title-screen:not([hidden]) { padding-bottom: 150px; }
+  #title-screen:not([hidden]) { padding-bottom: 180px; }
   #title-screen h2 { font-size: min(7vw, 12vh); }
   .title-actions { gap: 6px; }
 }

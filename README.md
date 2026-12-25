@@ -90,4 +90,6 @@ node generate-piles.mjs
 
 製作 JUO ／ 協作 Codex
 
+背景音樂製作：Suno ／ 音效素材：[pixelfx.io](https://pixelfx.io/) ／ 收銀機音效來源：[pixabay](https://pixabay.com/)
+
 [JUO 的 GitHub 頁面](https://github.com/athirdof)
