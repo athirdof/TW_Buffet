@@ -1,0 +1,41 @@
+// Keep one music player alive across title, gameplay and results.
+const music = new Audio();
+music.volume = 0.18;
+music.loop = true;
+music.preload = 'auto';
+music.src = new URL('./Audio/game/bon-appetit.mp3', import.meta.url).href;
+
+// A gain node also controls loudness on mobile browsers that ignore audio.volume.
+let audioContext;
+try {
+  const AudioContext = window.AudioContext || window.webkitAudioContext;
+  if (AudioContext) {
+    audioContext = new AudioContext();
+    const source = audioContext.createMediaElementSource(music);
+    const gain = audioContext.createGain();
+    gain.gain.value = 0.18;
+    source.connect(gain).connect(audioContext.destination);
+    music.volume = 1;
+  }
+} catch {
+  // Retain the media element's low-volume fallback if Web Audio is unavailable.
+}
+
+function playMusic() {
+  if (document.hidden) return;
+  if (audioContext?.state === 'suspended') audioContext.resume().catch(() => {});
+  if (!music.paused) return;
+  // Browsers may require a user gesture before playing audible media.
+  // Keep the gesture listeners so the next interaction can unlock playback.
+  music.play().catch(() => {});
+}
+
+document.addEventListener('pointerdown', playMusic, { passive: true });
+document.addEventListener('keydown', playMusic);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) music.pause();
+  else playMusic();
+});
+window.addEventListener('pagehide', () => music.pause());
+window.addEventListener('pageshow', playMusic);
+playMusic();
