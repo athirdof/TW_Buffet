@@ -4,7 +4,7 @@ import RAPIER from '@dimforge/rapier3d-compat';
 import { scale, dishYaw, ingredients, paperDish, trayToWorld } from './buffet-layout.js';
 import { createBuffet, step } from './simulation.js';
 import { createSauceView } from './sauce-view.js';
-import { playCheckoutSound, playSelectTraySound, playAimSound, playScoopSound, playPourSound, playTraySlideSound } from './music.js?v=tray-motion-audio-2';
+import { playCheckoutSound, playSelectTraySound, playAimSound, playScoopSound, playPourSound, playTraySlideSound, playRotationSound } from './music.js?v=spoon-rotation-audio-1';
 
 const view = document.querySelector('#view');
 const labels = document.querySelector('#tray-labels');
@@ -748,8 +748,12 @@ async function start() {
   updateControls();
 
   function turn(direction) {
+    if (atTitle || settled || game.moving) return;
+    const previousYaw = game.phase === 'scoop' ? game.scoopAim.yaw : game.placement.yaw;
     if (game.phase === 'scoop') game.rotateScoop(direction);
     else game.rotatePlacement(direction);
+    const currentYaw = game.phase === 'scoop' ? game.scoopAim.yaw : game.placement.yaw;
+    if (currentYaw !== previousYaw) playRotationSound();
     updateDropAim();
   }
   function bindRotation(button, direction) {

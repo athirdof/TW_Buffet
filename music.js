@@ -41,11 +41,19 @@ traySlideSound.volume = 0.45;
 traySlideSound.preload = 'auto';
 traySlideSound.src = new URL('./Audio/game/tray-slide-spring.wav', import.meta.url).href;
 
+const rotationSound = new Audio();
+rotationSound.volume = 0.45;
+rotationSound.preload = 'auto';
+rotationSound.src = new URL('./Audio/game/spoon-rotate.wav', import.meta.url).href;
+
 // A gain node also controls loudness on mobile browsers that ignore audio.volume.
 let audioContext;
 let traySlideBuffer;
 let traySlideGain;
 let activeTraySlide;
+let rotationBuffer;
+let rotationGain;
+let activeRotation;
 try {
   const AudioContext = window.AudioContext || window.webkitAudioContext;
   if (AudioContext) {
@@ -85,6 +93,17 @@ try {
     pourGain.gain.value = 0.45;
     pourSource.connect(pourGain).connect(audioContext.destination);
     pourSound.volume = 1;
+    rotationGain = audioContext.createGain();
+    rotationGain.gain.value = 0.45;
+    rotationGain.connect(audioContext.destination);
+    fetch(rotationSound.src)
+      .then(response => {
+        if (!response.ok) throw new Error('Rotation sound download failed');
+        return response.arrayBuffer();
+      })
+      .then(bytes => audioContext.decodeAudioData(bytes))
+      .then(buffer => { rotationBuffer = buffer; })
+      .catch(() => {});
     // A decoded buffer uses the already-unlocked context on mobile, even after a swipe.
     traySlideGain = audioContext.createGain();
     traySlideGain.gain.value = 0.45;
@@ -158,6 +177,26 @@ export function playTraySlideSound() {
   }
 }
 
+export function playRotationSound() {
+  if (document.hidden) return;
+  if (audioContext?.state === 'suspended') audioContext.resume().catch(() => {});
+  if (rotationBuffer && rotationGain && audioContext.state === 'running') {
+    activeRotation?.stop();
+    const source = audioContext.createBufferSource();
+    source.buffer = rotationBuffer;
+    source.connect(rotationGain);
+    activeRotation = source;
+    source.onended = () => {
+      source.disconnect();
+      if (activeRotation === source) activeRotation = null;
+    };
+    source.start();
+  } else {
+    rotationSound.currentTime = 0;
+    rotationSound.play().catch(() => {});
+  }
+}
+
 function playMusic() {
   if (document.hidden) return;
   if (audioContext?.state === 'suspended') audioContext.resume().catch(() => {});
@@ -191,6 +230,8 @@ document.addEventListener('visibilitychange', () => {
     pourSound.pause();
     traySlideSound.pause();
     activeTraySlide?.stop();
+    rotationSound.pause();
+    activeRotation?.stop();
   }
   else playMusic();
 });
@@ -204,6 +245,8 @@ window.addEventListener('pagehide', () => {
   pourSound.pause();
   traySlideSound.pause();
   activeTraySlide?.stop();
+  rotationSound.pause();
+  activeRotation?.stop();
 });
 window.addEventListener('pageshow', playMusic);
 playMusic();
