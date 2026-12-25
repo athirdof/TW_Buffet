@@ -4,7 +4,7 @@ import RAPIER from '@dimforge/rapier3d-compat';
 import { scale, dishYaw, ingredients, paperDish, trayToWorld } from './buffet-layout.js';
 import { createBuffet, step } from './simulation.js';
 import { createSauceView } from './sauce-view.js';
-import { playCheckoutSound } from './music.js';
+import { playCheckoutSound, playSelectTraySound } from './music.js';
 
 const view = document.querySelector('#view');
 const labels = document.querySelector('#tray-labels');
@@ -547,6 +547,7 @@ async function start() {
     chooseTrayHint.hidden = true;
     clearTimeout(hintTimer);
     game.select(index, x, z);
+    playSelectTraySound();
     focusedTray = game.trays[index];
     frameTray(view.clientWidth / view.clientHeight);
     updateDropAim();
