@@ -21,6 +21,11 @@ aimSound.volume = 0.45;
 aimSound.preload = 'auto';
 aimSound.src = new URL('./Audio/game/aim-pop.wav', import.meta.url).href;
 
+const buttonSound = new Audio();
+buttonSound.volume = 0.45;
+buttonSound.preload = 'auto';
+buttonSound.src = new URL('./Audio/game/button-stomp.wav', import.meta.url).href;
+
 // A gain node also controls loudness on mobile browsers that ignore audio.volume.
 let audioContext;
 try {
@@ -47,6 +52,11 @@ try {
     aimGain.gain.value = 0.45;
     aimSource.connect(aimGain).connect(audioContext.destination);
     aimSound.volume = 1;
+    const buttonSource = audioContext.createMediaElementSource(buttonSound);
+    const buttonGain = audioContext.createGain();
+    buttonGain.gain.value = 0.45;
+    buttonSource.connect(buttonGain).connect(audioContext.destination);
+    buttonSound.volume = 1;
   }
 } catch {
   // Retain the media element's low-volume fallback if Web Audio is unavailable.
@@ -83,6 +93,17 @@ function playMusic() {
   music.play().catch(() => {});
 }
 
+// Capture before button handlers hide or replace the clicked element.
+// Ignore internal .click() calls so one player action produces one button sound.
+document.addEventListener('click', event => {
+  if (!event.isTrusted || document.hidden) return;
+  const button = event.target instanceof Element ? event.target.closest('button') : null;
+  if (!button || button.matches(':disabled, #rotate-left, #rotate-right')) return;
+  if (audioContext?.state === 'suspended') audioContext.resume().catch(() => {});
+  buttonSound.currentTime = 0;
+  buttonSound.play().catch(() => {});
+}, { capture: true });
+
 document.addEventListener('pointerdown', playMusic, { passive: true });
 document.addEventListener('keydown', playMusic);
 document.addEventListener('visibilitychange', () => {
@@ -91,6 +112,7 @@ document.addEventListener('visibilitychange', () => {
     checkoutSound.pause();
     selectTraySound.pause();
     aimSound.pause();
+    buttonSound.pause();
   }
   else playMusic();
 });
@@ -99,6 +121,7 @@ window.addEventListener('pagehide', () => {
   checkoutSound.pause();
   selectTraySound.pause();
   aimSound.pause();
+  buttonSound.pause();
 });
 window.addEventListener('pageshow', playMusic);
 playMusic();
