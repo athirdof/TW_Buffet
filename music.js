@@ -39,7 +39,7 @@ pourSound.src = new URL('./Audio/game/pour-spring.wav', import.meta.url).href;
 const traySlideSound = new Audio();
 traySlideSound.volume = 0.45;
 traySlideSound.preload = 'auto';
-traySlideSound.src = new URL('./Audio/game/tray-slide-spring.wav', import.meta.url).href;
+traySlideSound.src = new URL('./Audio/game/tray-slide-page-turn.wav', import.meta.url).href;
 
 const rotationSound = new Audio();
 rotationSound.volume = 0.45;

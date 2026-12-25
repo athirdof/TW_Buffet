@@ -4,7 +4,7 @@ import RAPIER from '@dimforge/rapier3d-compat';
 import { scale, dishYaw, ingredients, paperDish, trayToWorld } from './buffet-layout.js';
 import { createBuffet, step } from './simulation.js';
 import { createSauceView } from './sauce-view.js';
-import { playCheckoutSound, playSelectTraySound, playAimSound, playScoopSound, playPourSound, playTraySlideSound, playRotationSound } from './music.js?v=spoon-rotation-audio-1';
+import { playCheckoutSound, playSelectTraySound, playAimSound, playScoopSound, playPourSound, playTraySlideSound, playRotationSound } from './music.js?v=page-turn-audio-1';
 
 const view = document.querySelector('#view');
 const labels = document.querySelector('#tray-labels');
