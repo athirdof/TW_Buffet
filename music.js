@@ -211,7 +211,7 @@ function playMusic() {
 document.addEventListener('click', event => {
   if (!event.isTrusted || document.hidden) return;
   const button = event.target instanceof Element ? event.target.closest('button') : null;
-  if (!button || button.matches(':disabled, #rotate-left, #rotate-right, #weigh')) return;
+  if (!button || button.matches(':disabled, #rotate-left, #rotate-right, #weigh, .pan-left, .pan-right, .pan-up, .pan-down')) return;
   if (audioContext?.state === 'suspended') audioContext.resume().catch(() => {});
   buttonSound.currentTime = 0;
   buttonSound.play().catch(() => {});

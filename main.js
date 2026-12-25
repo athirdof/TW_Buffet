@@ -5,7 +5,7 @@ import { scale, dishYaw, ingredients, paperDish, trayToWorld } from './buffet-la
 import { createBuffet, step } from './simulation.js';
 import { createSauceView } from './sauce-view.js';
 import { createFocusView } from './focus-view.js';
-import { playCheckoutSound, playSelectTraySound, playAimSound, playScoopSound, playPourSound, playTraySlideSound, playRotationSound } from './music.js?v=checkout-volume-1';
+import { playCheckoutSound, playSelectTraySound, playAimSound, playScoopSound, playPourSound, playTraySlideSound, playRotationSound } from './music.js?v=pan-button-audio-1';
 
 const view = document.querySelector('#view');
 const labels = document.querySelector('#tray-labels');
