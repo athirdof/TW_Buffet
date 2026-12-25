@@ -4,7 +4,7 @@ import RAPIER from '@dimforge/rapier3d-compat';
 import { scale, dishYaw, ingredients, paperDish, trayToWorld } from './buffet-layout.js';
 import { createBuffet, step } from './simulation.js';
 import { createSauceView } from './sauce-view.js';
-import { playCheckoutSound, playSelectTraySound, playAimSound, playScoopSound, playPourSound, playTraySlideSound, playRotationSound } from './music.js?v=page-turn-audio-1';
+import { playCheckoutSound, playSelectTraySound, playAimSound, playScoopSound, playPourSound, playTraySlideSound, playRotationSound } from './music.js?v=checkout-click-audio-1';
 
 const view = document.querySelector('#view');
 const labels = document.querySelector('#tray-labels');
@@ -588,7 +588,11 @@ async function start() {
     updateExtras();
   }
 
-  weigh.addEventListener('click', () => finishRound(chosenRice));
+  weigh.addEventListener('click', () => {
+    if (settled || weigh.disabled) return;
+    playCheckoutSound();
+    finishRound(chosenRice);
+  });
   const ricePreviews = [];
   function renderRicePreviews() {
     // Render the four GLBs once, sharing one small WebGL context across all buttons.
@@ -710,7 +714,6 @@ async function start() {
     controls.hidden = true;
     nextRound.hidden = false;
     settled = true;
-    playCheckoutSound();
     framePaper(view.clientWidth / view.clientHeight);
     extras.hidden = true;
     updateExtras();
